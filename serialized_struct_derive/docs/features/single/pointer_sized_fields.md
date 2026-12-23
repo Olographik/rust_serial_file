@@ -1,7 +1,7 @@
 ---
 type: feature
 short_name: PTRFLD
-status: done
+status: draft
 road_maps: []
 verified_commit: 432d32f
 ---
@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.5
+- **Revision:** 0.6
 - **Short description:** Make the derive macros reject `usize` and `isize`
   struct fields with a clear compile error, because their size depends on the
   target and serialized records must have the same layout on every platform.
@@ -63,6 +63,7 @@ so every way of encoding them fails at compile time.
 | 0.3 | 2026-11-25 | Olographik | Design changed from widening `usize`/`isize` fields to rejecting them at compile time. Modified `F-PTRFLD-FR-001` to `F-PTRFLD-FR-004`, `F-PTRFLD-DS-001`, `F-PTRFLD-DS-002`, `F-PTRFLD-LP-001`, `F-PTRFLD-LP-002`. Removed `F-PTRFLD-FR-006` (range-checked `try_decode`) and `F-PTRFLD-DS-003` (raw decode panic), which no longer apply. Tests `F-PTRFLD-T-002` to `F-PTRFLD-T-006` redefined, `F-PTRFLD-T-007` added. Phases `F-PTRFLD-P-002` redefined. Implemented, with results, coverage and reflection. |
 | 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `serialized_struct_derive/doc/requirements/pointer_sized_fields.md` and converted to the feature document format: YAML header, unique IDs (`PSF-SSD-FR-…` became `F-PTRFLD-FR-…`, likewise `DS`; `PSF-SSD-RS-…` became `F-PTRFLD-LP-…`; `P-…` and `T-…` became `F-PTRFLD-P-…` and `F-PTRFLD-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
 | 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
+| 0.6 | 2026-12-23 | `Olographik` | Enums and unions are refused with a normal compile error that names the derive used, instead of a panic of the macro. Added `F-PTRFLD-FR-007`, `F-PTRFLD-T-008`, `F-PTRFLD-T-009`. Modified `F-PTRFLD-T-006`. Added phase `F-PTRFLD-P-003`; the closing phases became `F-PTRFLD-P-004` and `F-PTRFLD-P-005` and must be redone. |
 
 ## Goals and scope
 
@@ -71,12 +72,14 @@ so every way of encoding them fails at compile time.
 - A struct with a `usize` or `isize` field does not compile with any of the
   three derives.
 - The compile error points at the field and says what to do instead.
+- An enum or a union is refused by a compile error that names the derive the
+  user wrote and points at the type.
 - Structs without such fields expand exactly as before.
 
 ### Scope
 
 - `serialized_struct_derive/src/lib.rs`: the three derives, for named and
-  tuple structs.
+  tuple structs, and their refusal of enums and unions.
 - Related change in another module (own documents): removal of the
   `usize`/`isize` trait implementations in `serialized_struct`.
 - Unchanged: code generated for every other field type.
@@ -104,6 +107,7 @@ so every way of encoding them fails at compile time.
 | `F-PTRFLD-FR-004` | One error shall be reported per offending field, and no trait implementation shall be generated for a struct with such a field. | 0.3 |
 | `F-PTRFLD-FR-005` | The rule applies to the three derives (`SerializedStruct`, `EncodeRaw`, `DecodeRaw`) and to named and tuple structs. | 0.1 |
 | `F-PTRFLD-FR-006` | **Removed.** It required a range check in the generated `try_decode`. No range check is needed since `usize` and `isize` fields are rejected at compile time. | 0.3 |
+| `F-PTRFLD-FR-007` | On an enum or a union, each of the three derives shall emit exactly one compile error, attached to the name of the type, and generate no implementation. The macro shall not panic. The error shall contain `supports only structs`, name the derive the user wrote, the type, and its kind (enum or union), and suggest a struct or a hand-written `EncodeRaw`, `DecodeRaw` and `SerializedStruct` implementation. | 0.6 |
 
 ### Data and serialization
 
@@ -140,6 +144,23 @@ error: #[derive(SerializedStruct)] does not support the `usize` field `index` of
   |            ^^^^^
 ```
 
+An enum or a union, such as
+
+```rust
+#[derive(SerializedStruct)]
+enum Mode { Slow, Fast }
+```
+
+fails to compile with:
+
+```text
+error: #[derive(SerializedStruct)] supports only structs, and `Mode` is an enum. Use a struct, or implement `EncodeRaw`, `DecodeRaw` and `SerializedStruct` by hand for this type.
+ --> src/main.rs:4:6
+  |
+4 | enum Mode { Slow, Fast }
+  |      ^^^^
+```
+
 A user who needs `usize` in memory implements the three traits on the record
 by hand and chooses the stored width (for example `u64`, with a checked
 conversion on decode).
@@ -147,8 +168,9 @@ conversion on decode).
 ## Errors and failure behavior
 
 - Failures are compile errors only; nothing changes at run time.
-- Enums and unions still make the derive panic with "supports only structs"
-  (unchanged behavior; the compiler reports it as a derive error).
+- Enums and unions are refused with the error of `F-PTRFLD-FR-007`. Before
+  revision 0.6 the macro panicked, and `#[derive(SerializedStruct)]` named
+  `EncodeRaw` in its message.
 
 ## Safety and security
 
@@ -160,6 +182,8 @@ conversion on decode).
   `usize`/`isize` field: it no longer compiles and must switch to a
   fixed-width type or a hand-written implementation. None exists in this
   workspace.
+- Enums and unions did not compile before revision 0.6 either. Only the text
+  and the location of the error change.
 - Data compatibility: unaffected for every record that still compiles
   (`F-PTRFLD-DS-002`).
 
@@ -176,15 +200,17 @@ conversion on decode).
 |---|---|---|---|
 | `F-PTRFLD-P-001` | **Detection helper:** function recognizing the accepted `usize`/`isize` paths in a `syn::Type`. | None | Unit tests of the helper pass (`F-PTRFLD-T-001`). |
 | `F-PTRFLD-P-002` | **Compile errors:** emit one spanned error per offending field in each derive, move expansions into testable functions, add `trybuild` and `compile_fail` tests. | `F-PTRFLD-P-001`, and the `serialized_struct` crate extraction. | `F-PTRFLD-T-002` to `F-PTRFLD-T-007` pass. |
-| `F-PTRFLD-P-003` | **Coverage:** run the tests with coverage for the touched files only and record the results in [Code coverage](#code-coverage). | `F-PTRFLD-P-001`, `F-PTRFLD-P-002` | Coverage is measured for every touched file, the results are recorded, and any uncovered code is justified. |
-| `F-PTRFLD-P-004` | **Documentation:** update this document and the code comments of the touched files (derive docs list what is and is not detected). | `F-PTRFLD-P-003` | The document matches the implemented behavior and test results; public items in the touched files have up-to-date doc comments. |
+| `F-PTRFLD-P-003` | **Enums and unions:** replace the panics by one spanned error, built from the name of the derive, before any code is generated. | `F-PTRFLD-P-002` | `F-PTRFLD-T-006`, `F-PTRFLD-T-008` and `F-PTRFLD-T-009` pass, and no `panic!` remains in the expansions. |
+| `F-PTRFLD-P-004` | **Coverage:** run the tests with coverage for the touched files only and record the results in [Code coverage](#code-coverage). | `F-PTRFLD-P-001` to `F-PTRFLD-P-003` | Coverage is measured for every touched file, the results are recorded, and any uncovered code is justified. |
+| `F-PTRFLD-P-005` | **Documentation:** update this document and the code comments of the touched files (derive docs list what is and is not detected). | `F-PTRFLD-P-004` | The document matches the implemented behavior and test results; public items in the touched files have up-to-date doc comments. |
 
 ### Current implementation checklist
 
 - [x] `F-PTRFLD-P-001` — Pointer-sized type detection — Done
 - [x] `F-PTRFLD-P-002` — Compile errors for pointer-sized fields — Done
-- [x] `F-PTRFLD-P-003` — Coverage of touched files — Done
-- [x] `F-PTRFLD-P-004` — Documentation update — Done
+- [ ] `F-PTRFLD-P-003` — Compile errors for enums and unions — Not started
+- [ ] `F-PTRFLD-P-004` — Coverage of touched files — To redo after `F-PTRFLD-P-003`
+- [ ] `F-PTRFLD-P-005` — Documentation update — To redo after `F-PTRFLD-P-003`
 
 **Planning reflection (complete before implementation):**
 
@@ -193,6 +219,9 @@ conversion on decode).
   range check or panic is needed, and the layout question cannot come back
   through `StructFile<usize>`, since the primitive implementations are gone
   too.
+- Revision 0.6: the check runs first in each expansion, with the name of the
+  derive the user wrote. This is what `#[derive(SerializedStruct)]` lacked, as
+  it reuses the generators of the two other derives.
 
 **Implementation reflection (update as work progresses):**
 
@@ -205,6 +234,9 @@ conversion on decode).
 - To make the generators testable, each derive's expansion moved into
   `expand_encode_raw`, `expand_decode_raw` and `expand_serialized_struct`
   (`F-PTRFLD-LP-002`). The generated code itself did not change.
+- Phase `F-PTRFLD-P-003` was added in revision 0.6, after the first run of the
+  black-box tests showed that the error for an enum was a panic naming the
+  wrong derive. The two closing phases were renumbered.
 
 ## Testing and acceptance criteria
 
@@ -220,8 +252,10 @@ documents.
 | `F-PTRFLD-T-003` | `F-PTRFLD-FR-002`, `F-PTRFLD-FR-003`, `F-PTRFLD-FR-005` | `trybuild`: tuple struct with a `core::primitive::isize` field. | Fails with the field index `1` in the message. |
 | `F-PTRFLD-T-004` | `F-PTRFLD-FR-004`, `F-PTRFLD-FR-005` | `trybuild`: `#[derive(EncodeRaw)]` and `#[derive(DecodeRaw)]` alone on structs with `usize` / `isize` fields; unit test with two offending fields. | One error per field, naming the derive used; no implementation generated. |
 | `F-PTRFLD-T-005` | `F-PTRFLD-LP-001`, `F-PTRFLD-DS-001` | `compile_fail` doc test: field typed with an alias of `usize`. | Does not compile. |
-| `F-PTRFLD-T-006` | `F-PTRFLD-DS-002`, `F-PTRFLD-LP-002` | Unit tests of the expansions on named, tuple and unit structs, and on an enum and a union. | Generated code as before; enums/unions panic with "supports only structs". |
+| `F-PTRFLD-T-006` | `F-PTRFLD-DS-002`, `F-PTRFLD-LP-002` | Unit tests of the expansions on named, tuple and unit structs. | Generated code as before. |
 | `F-PTRFLD-T-007` | `F-PTRFLD-DS-001`, `F-PTRFLD-DS-002` | Existing derive users still compile and pass: `serialized_struct`, `rust_serial_file`, `rust_python_file` tests; `cargo build --tests --features derive --target wasm32-unknown-unknown` in `serialized_struct`; clippy. | All pass; no new warning. |
+| `F-PTRFLD-T-008` | `F-PTRFLD-FR-007` | Unit tests: the three expansions on an enum and on a union. | Exactly one compile error for each, naming the derive, the type and its kind; no implementation; no panic. |
+| `F-PTRFLD-T-009` | `F-PTRFLD-FR-007` | `trybuild`: `#[derive(SerializedStruct)]` on an enum, `#[derive(EncodeRaw)]` on an enum, `#[derive(DecodeRaw)]` on a union. | Fails with the expected messages, pointing at the name of the type. |
 
 #### Test location
 
@@ -232,8 +266,10 @@ documents.
 | `F-PTRFLD-T-003` | `serialized_struct/tests/compile_fail.rs` + `tests/ui/isize_tuple_field.rs` | `pointer_sized_fields_are_rejected` |
 | `F-PTRFLD-T-004` | `serialized_struct/tests/compile_fail.rs` + `tests/ui/raw_derives_usize.rs`; `serialized_struct_derive/src/lib.rs` | `pointer_sized_fields_are_rejected`, `rejects_only_structs_with_pointer_sized_fields`, `expansions_report_pointer_sized_fields` |
 | `F-PTRFLD-T-005` | `serialized_struct/src/lib.rs` (crate doc test) | `compile_fail` block on `type Index = usize` |
-| `F-PTRFLD-T-006` | `serialized_struct_derive/src/lib.rs` (unit tests) | `expands_named_tuple_and_unit_structs`, `serialized_struct_rejects_enums`, `encode_raw_rejects_enums`, `decode_raw_rejects_unions` |
+| `F-PTRFLD-T-006` | `serialized_struct_derive/src/lib.rs` (unit tests) | `expands_named_tuple_and_unit_structs` |
 | `F-PTRFLD-T-007` | Workspace (`cargo test` in each crate) and shell check | all |
+| `F-PTRFLD-T-008` | `serialized_struct_derive/src/lib.rs` (unit tests) | `expansions_reject_enums_and_unions` |
+| `F-PTRFLD-T-009` | `serialized_struct/tests/compile_fail.rs` + `tests/ui/enums_and_unions.rs` | `enums_and_unions_are_rejected` |
 
 #### Test results
 
@@ -244,8 +280,10 @@ documents.
 | `F-PTRFLD-T-003` | 2026-12-23 | `fa301de` | ✅ Success |
 | `F-PTRFLD-T-004` | 2026-12-23 | `fa301de` | ✅ Success |
 | `F-PTRFLD-T-005` | 2026-12-23 | `fa301de` | ✅ Success |
-| `F-PTRFLD-T-006` | 2026-12-23 | `fa301de` | ✅ Success |
+| `F-PTRFLD-T-006` | — | — | ⏳ Not run |
 | `F-PTRFLD-T-007` | 2026-12-23 | `fa301de` | ✅ Success |
+| `F-PTRFLD-T-008` | — | — | ⏳ Not run |
+| `F-PTRFLD-T-009` | — | — | ⏳ Not run |
 
 #### Notes
 
@@ -271,8 +309,10 @@ documents.
 
 1. A derived struct with a `usize`/`isize` field does not compile, and the
    error says why and what to do.
-2. Structs without such fields are unchanged.
-3. `cargo fmt`, `cargo clippy`, build and tests pass.
+2. A derived enum or union does not compile, and the error names the derive
+   used and points at the type.
+3. Structs without such fields are unchanged.
+4. `cargo fmt`, `cargo clippy`, build and tests pass.
 
 ## Code coverage
 
@@ -305,3 +345,4 @@ documents.
 - A field attribute to choose a stored width for a `usize` field (for example
   `#[serialized(as = "u64")]`). Could be added later if hand-written
   implementations become common. Decision: Olographik.
+- Encoding enums or unions through a derive. They can still be encoded by hand.

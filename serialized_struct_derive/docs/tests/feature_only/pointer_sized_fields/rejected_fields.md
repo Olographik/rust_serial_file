@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: REJFIELD
-status: done
+status: draft
 features:
   - ../../../features/single/pointer_sized_fields.md
 verified_commit: cb52a4e
@@ -11,7 +11,7 @@ verified_commit: cb52a4e
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.1
+- **Revision:** 0.2
 - **Short description:** The derive macros refuse `usize` and `isize` fields at
   compile time, with a message that tells the user what to do.
 
@@ -39,6 +39,7 @@ documents, or existing tests.
 
 | Revision | Date | Author | Changes |
 |---|---|---|---|
+| 0.2 | 2026-12-23 | `Olographik` | Modified `BBT-REJFIELD-TC-008` and added `BBT-REJFIELD-TC-009`: enums and unions are refused with a compile error that names the derive used. |
 
 ## Interface under test
 
@@ -85,7 +86,8 @@ pub trait SerializedStruct { const SIZE: usize; /* ... */ }
 | `BBT-REJFIELD-TC-005` | `F-PTRFLD-FR-001`, `F-PTRFLD-FR-002` | Qualified spellings are recognized. |
 | `BBT-REJFIELD-TC-006` | `F-PTRFLD-LP-001`, `F-PTRFLD-DS-001` | An alias does not bypass the rule. |
 | `BBT-REJFIELD-TC-007` | `F-PTRFLD-DS-002` | Accepted records are unchanged. |
-| `BBT-REJFIELD-TC-008` | `F-PTRFLD-DS-002` | Enums are still refused. |
+| `BBT-REJFIELD-TC-008` | `F-PTRFLD-FR-007` | Enums are refused with a helpful message. |
+| `BBT-REJFIELD-TC-009` | `F-PTRFLD-FR-007` | Every derive names itself when it refuses an enum or a union. |
 
 ### `BBT-REJFIELD-TC-001`
 
@@ -174,9 +176,41 @@ pub trait SerializedStruct { const SIZE: usize; /* ... */ }
 
 - **Preconditions:** As above.
 - **Steps:**
-  1. Compile `#[derive(SerializedStruct)] enum E { X }` with an empty `main`.
-- **Expected result:** Compilation fails and the output contains
-  `supports only structs`.
+  1. Compile:
+
+     ```rust
+     use serialized_struct_derive::SerializedStruct;
+
+     #[derive(SerializedStruct)]
+     enum Mode {
+         Slow,
+         Fast,
+     }
+
+     fn main() {}
+     ```
+- **Expected result:** Compilation fails. Besides cargo's closing
+  `could not compile` line, the output has exactly one error. It contains
+  `#[derive(SerializedStruct)] supports only structs`, names `Mode` and says
+  that it is an enum, suggests a struct and a hand-written implementation, and
+  its location is the name `Mode` on the line `enum Mode {`. The output does
+  not contain `panicked`.
+
+### `BBT-REJFIELD-TC-009`
+
+- **Preconditions:** As above.
+- **Steps:**
+  1. Compile `#[derive(serialized_struct_derive::EncodeRaw)] enum E { X }` with
+     an empty `main`.
+  2. Compile `#[derive(serialized_struct_derive::DecodeRaw)] enum E { X }` with
+     an empty `main`.
+  3. Compile each of the three derives on `union U { a: u32, b: f32 }` with an
+     empty `main`, one binary per derive.
+- **Expected result:** Each of the five compilations fails with exactly one
+  error, besides cargo's closing line. It contains
+  `#[derive(NAME)] supports only structs`, where `NAME` is the derive used in
+  that binary, and says that `E` is an enum or that `U` is a union. No output
+  contains `panicked`.
 
 ## Test results
 
@@ -192,7 +226,8 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 | `BBT-REJFIELD-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 | `BBT-REJFIELD-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 | `BBT-REJFIELD-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
-| `BBT-REJFIELD-TC-008` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-008` | — | — | ⏳ Not run |
+| `BBT-REJFIELD-TC-009` | — | — | ⏳ Not run |
 
 ## Run notes
 
@@ -206,6 +241,7 @@ files opened by the runner, and the observed result of each failed case.
 - For an enum, the message names `EncodeRaw` although the derive is
   `SerializedStruct`, and is reported as a panic of the macro. The expected
   text is present, so the case passed.
+- `BBT-REJFIELD-TC-008` was modified after this run and must be run again.
 - Failed cases: none.
 
 ## Out of scope
