@@ -166,7 +166,7 @@ mod test {
         file
     }
 
-    // T-001
+    // F-PYEX-T-001
     #[test]
     fn test_example_file() -> anyhow::Result<()> {
         let dir = tempfile::tempdir()?;
@@ -194,7 +194,7 @@ mod test {
         Ok(())
     }
 
-    // T-002
+    // F-PYEX-T-002
     #[test]
     fn open_creates_or_rejects_files() {
         let dir = tempfile::tempdir().unwrap();
@@ -209,7 +209,7 @@ mod test {
         assert!(!missing.exists());
     }
 
-    // T-003
+    // F-PYEX-T-003
     #[test]
     fn write_and_read_at_round_trip() {
         let dir = tempfile::tempdir().unwrap();
@@ -221,7 +221,7 @@ mod test {
         assert!(file.read_at(1).unwrap() == 1u64);
     }
 
-    // T-004
+    // F-PYEX-T-004
     #[test]
     fn find_by_index_returns_nearest_position() {
         let dir = tempfile::tempdir().unwrap();
@@ -251,7 +251,7 @@ mod test {
         assert!(truncated.find_by_index(20).is_err());
     }
 
-    // T-005
+    // F-PYEX-T-005
     #[test]
     fn write_at_replaces_appends_or_rejects() {
         let dir = tempfile::tempdir().unwrap();
@@ -270,7 +270,7 @@ mod test {
         assert_eq!(file.item_count(), 3);
     }
 
-    // T-006
+    // F-PYEX-T-006
     #[test]
     fn read_only_file_rejects_writes() {
         let dir = tempfile::tempdir().unwrap();

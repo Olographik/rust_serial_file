@@ -76,7 +76,7 @@ fn directory_entry_count(path: &Path) -> usize {
     fs::read_dir(path).unwrap().count()
 }
 
-// T-001
+// F-FLOCK-T-001
 #[test]
 fn new_and_into_inner_keep_metadata() {
     let directory = tempdir().unwrap();
@@ -95,7 +95,7 @@ fn new_and_into_inner_keep_metadata() {
     assert_eq!(metadata.element_count().unwrap(), 1);
 }
 
-// T-002
+// F-FLOCK-T-002
 #[test]
 fn open_or_create_forwards_metadata_errors() {
     let directory = tempdir().unwrap();
@@ -108,7 +108,7 @@ fn open_or_create_forwards_metadata_errors() {
     assert!(error.to_string().contains("element_size"), "{error}");
 }
 
-// T-003
+// F-FLOCK-T-003
 #[test]
 fn get_mut_gives_unlocked_mutable_access() {
     let (_directory, mut lock) = lock_with_rows(0);
@@ -116,14 +116,14 @@ fn get_mut_gives_unlocked_mutable_access() {
     assert_eq!(lock.get_mut().unwrap().element_count().unwrap(), 1);
 }
 
-// T-004
+// F-FLOCK-T-004
 #[test]
 fn file_lock_is_send_and_sync() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<FileLock>();
 }
 
-// T-005
+// F-FLOCK-T-005
 #[test]
 fn locking_performs_no_file_io() {
     let (directory, lock) = lock_with_rows(3);
@@ -142,7 +142,7 @@ fn locking_performs_no_file_io() {
     assert_eq!(directory_entry_count(directory.path()), entries);
 }
 
-// T-006
+// F-FLOCK-T-006
 #[test]
 fn multiple_read_guards_coexist() {
     let (_directory, lock) = lock_with_rows(2);
@@ -152,7 +152,7 @@ fn multiple_read_guards_coexist() {
     assert_eq!(read_value(&second, 1), 1);
 }
 
-// T-007
+// F-FLOCK-T-007
 #[test]
 fn write_guard_allows_mutation() {
     let (_directory, lock) = lock_with_rows(1);
@@ -166,7 +166,7 @@ fn write_guard_allows_mutation() {
     assert_eq!(lock.read().unwrap().element_count().unwrap(), 3);
 }
 
-// T-008
+// F-FLOCK-T-008
 #[test]
 fn writes_visible_after_write_guard_drop() {
     let (_directory, lock) = lock_with_rows(2);
@@ -182,7 +182,7 @@ fn writes_visible_after_write_guard_drop() {
     assert_eq!(read_value(&guard, 2), 42);
 }
 
-// T-009
+// F-FLOCK-T-009
 #[test]
 fn read_guard_supports_row_iteration() {
     let (_directory, lock) = lock_with_rows(4);
@@ -195,7 +195,7 @@ fn read_guard_supports_row_iteration() {
     assert_eq!(values, vec![0, 1, 2, 3]);
 }
 
-// T-010
+// F-FLOCK-T-010
 #[test]
 fn read_guard_released_on_unwind() {
     let (_directory, lock) = lock_with_rows(1);
@@ -210,7 +210,7 @@ fn read_guard_released_on_unwind() {
     assert_eq!(lock.recover().unwrap(), None);
 }
 
-// T-011
+// F-FLOCK-T-011
 #[test]
 fn try_locks_while_reading() {
     let (_directory, lock) = lock_with_rows(1);
@@ -219,7 +219,7 @@ fn try_locks_while_reading() {
     assert!(lock.try_write().unwrap().is_none());
 }
 
-// T-012
+// F-FLOCK-T-012
 #[test]
 fn try_locks_while_writing() {
     let (_directory, lock) = lock_with_rows(1);
@@ -231,7 +231,7 @@ fn try_locks_while_writing() {
     assert!(lock.try_write().unwrap().is_some());
 }
 
-// T-013
+// F-FLOCK-T-013
 #[test]
 fn try_write_after_last_read_guard_drop() {
     let (_directory, lock) = lock_with_rows(1);
@@ -243,7 +243,7 @@ fn try_write_after_last_read_guard_drop() {
     assert!(lock.try_write().unwrap().is_some());
 }
 
-// T-014
+// F-FLOCK-T-014
 #[test]
 fn poisoned_lock_returns_errors() {
     let (_directory, lock) = lock_with_rows(1);
@@ -259,7 +259,7 @@ fn poisoned_lock_returns_errors() {
     assert_poisoned(lock.into_inner());
 }
 
-// T-015
+// F-FLOCK-T-015
 #[test]
 fn concurrent_readers_across_threads() {
     const READERS: usize = 4;
@@ -286,7 +286,7 @@ fn concurrent_readers_across_threads() {
     }
 }
 
-// T-016
+// F-FLOCK-T-016
 #[test]
 fn writer_blocks_readers_until_released() {
     let (_directory, lock) = lock_with_rows(1);
@@ -306,7 +306,7 @@ fn writer_blocks_readers_until_released() {
     reader.join().unwrap();
 }
 
-// T-017
+// F-FLOCK-T-017
 #[test]
 fn concurrent_writers_are_serialized() {
     const WRITERS: u32 = 4;
@@ -339,7 +339,7 @@ fn concurrent_writers_are_serialized() {
     assert_eq!(lock.generation(), total);
 }
 
-// T-018
+// F-FLOCK-T-018
 #[test]
 fn file_written_through_lock_reopens_as_metadata() {
     let directory = tempdir().unwrap();
@@ -361,7 +361,7 @@ fn file_written_through_lock_reopens_as_metadata() {
     assert_eq!(read_value(&reopened, 1), 200);
 }
 
-// T-019
+// F-FLOCK-T-019
 #[test]
 fn recover_reports_snapshot_of_interrupted_write() {
     let (_directory, lock) = lock_with_rows(3);
@@ -388,7 +388,7 @@ fn recover_reports_snapshot_of_interrupted_write() {
     assert_eq!(report.thread_name.as_deref(), Some(POISONER));
 }
 
-// T-020
+// F-FLOCK-T-020
 #[test]
 fn recover_clears_poison() {
     let (_directory, lock) = lock_with_rows(1);
@@ -404,7 +404,7 @@ fn recover_clears_poison() {
     assert_eq!(metadata.element_count().unwrap(), 2);
 }
 
-// T-021
+// F-FLOCK-T-021
 #[test]
 fn recover_on_healthy_lock_is_noop() {
     let (directory, lock) = lock_with_rows(2);
@@ -430,7 +430,7 @@ fn recover_on_healthy_lock_is_noop() {
     assert_eq!(lock.read().unwrap().element_count().unwrap(), 2);
 }
 
-// T-022
+// F-FLOCK-T-022
 #[test]
 fn generation_counts_clean_write_releases() {
     let (_directory, mut lock) = lock_with_rows(1);
@@ -452,7 +452,7 @@ fn generation_counts_clean_write_releases() {
     assert_eq!(lock.generation(), 2);
 }
 
-// T-023
+// F-FLOCK-T-023
 #[test]
 fn report_does_not_detect_in_place_overwrite() {
     let (_directory, lock) = lock_with_rows(2);
@@ -465,7 +465,7 @@ fn report_does_not_detect_in_place_overwrite() {
     assert_eq!(read_value(&lock.read().unwrap(), 1), 99);
 }
 
-// T-024
+// F-FLOCK-T-024
 #[test]
 fn buffered_reader_borrows_through_read_guard() {
     let (_directory, lock) = lock_with_rows(10);
@@ -486,7 +486,7 @@ fn buffered_reader_borrows_through_read_guard() {
     assert_eq!(other.read_row(2).unwrap(), row(2));
 }
 
-// T-025
+// F-FLOCK-T-025
 #[test]
 fn buffered_writer_borrows_through_write_guard() {
     let (_directory, lock) = lock_with_rows(2);
@@ -511,7 +511,7 @@ fn buffered_writer_borrows_through_write_guard() {
     assert_eq!(lock.generation(), 1);
 }
 
-// T-026
+// F-FLOCK-T-026
 #[test]
 fn buffered_writer_drop_flushes_before_write_lock_release() {
     let (_directory, lock) = lock_with_rows(0);
@@ -532,7 +532,7 @@ fn buffered_writer_drop_flushes_before_write_lock_release() {
     assert_eq!(reader.read_row(4).unwrap(), row(4));
 }
 
-// T-027
+// F-FLOCK-T-027
 #[test]
 fn buffered_readers_on_concurrent_threads() {
     const READERS: usize = 4;
@@ -563,7 +563,7 @@ fn buffered_readers_on_concurrent_threads() {
     }
 }
 
-// T-028
+// F-FLOCK-T-028
 #[test]
 fn buffered_writer_blocks_buffered_readers_until_released() {
     let (_directory, lock) = lock_with_rows(1);
@@ -607,7 +607,7 @@ fn buffered_writer_blocks_buffered_readers_until_released() {
     reader_thread.join().unwrap();
 }
 
-// T-029
+// F-FLOCK-T-029
 #[test]
 fn panic_with_buffered_writer_reports_flushed_rows() {
     let (_directory, lock) = lock_with_rows(2);
@@ -625,7 +625,7 @@ fn panic_with_buffered_writer_reports_flushed_rows() {
     assert_eq!(report.after.map(|after| after.element_count), Some(4));
 }
 
-// T-030
+// F-FLOCK-T-030
 #[test]
 fn panic_while_buffered_writer_alive_flushes_during_unwind() {
     let (_directory, lock) = lock_with_rows(0);
@@ -665,7 +665,7 @@ fn read_values<V: SerialDataReader<Value>>(view: &V) -> Vec<u32> {
         .collect()
 }
 
-// T-031
+// F-FLOCK-T-031
 #[test]
 fn guard_borrow_matches_deref() {
     let (_directory, lock) = lock_with_rows(2);
@@ -691,7 +691,7 @@ fn guard_borrow_matches_deref() {
     assert_eq!(lock.generation(), 1);
 }
 
-// T-032
+// F-FLOCK-T-032
 #[test]
 fn struct_file_views_hold_read_guards() {
     let (_directory, lock) = lock_with_rows(3);
@@ -710,7 +710,7 @@ fn struct_file_views_hold_read_guards() {
     assert!(lock.try_write().unwrap().is_some());
 }
 
-// T-033
+// F-FLOCK-T-033
 #[test]
 fn struct_file_view_holds_write_guard_until_dropped() {
     let (_directory, lock) = lock_with_rows(2);
@@ -730,7 +730,7 @@ fn struct_file_view_holds_write_guard_until_dropped() {
     assert_eq!(read_values(&reader), [0, 9, 1, 5]);
 }
 
-// T-034
+// F-FLOCK-T-034
 #[test]
 fn panic_with_struct_file_write_view_poisons_and_reports() {
     let (_directory, lock) = lock_with_rows(3);

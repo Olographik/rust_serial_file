@@ -20,7 +20,7 @@ def records(file):
     return [file.read_at(index).index for index in range(file.item_count())]
 
 
-# T-008
+# F-PYEX-T-008
 def test_notebook_scenario(tmp_path):
     file = PyExampleFile(str(tmp_path / "test.file"), False)
     file.write(ExamplStruct(120))
@@ -36,7 +36,7 @@ def test_notebook_scenario(tmp_path):
     assert file.read_at(1).index == 12
 
 
-# T-009
+# F-PYEX-T-009
 def test_open_creates_or_rejects_files(tmp_path):
     path = tmp_path / "new.bin"
     assert PyExampleFile(str(path), False).item_count() == 0
@@ -49,7 +49,7 @@ def test_open_creates_or_rejects_files(tmp_path):
     assert not missing.exists()
 
 
-# T-010
+# F-PYEX-T-010
 def test_read_at_and_struct_property(tmp_path):
     file = file_with(tmp_path / "values.bin", [3, 1, 2])
     assert records(file) == [3, 1, 2]
@@ -61,7 +61,7 @@ def test_read_at_and_struct_property(tmp_path):
     assert value.index == 6
 
 
-# T-011
+# F-PYEX-T-011
 def test_find_by_index_returns_nearest_position(tmp_path):
     file = file_with(tmp_path / "sorted.bin", [10, 20, 30])
     assert file.find_by_index(20).index() == 1
@@ -73,7 +73,7 @@ def test_find_by_index_returns_nearest_position(tmp_path):
     assert empty.find_by_index(10).index() == 0
 
 
-# T-012
+# F-PYEX-T-012
 def test_write_at_past_the_end_raises(tmp_path):
     file = file_with(tmp_path / "values.bin", [1, 2])
     with pytest.raises(TypeError, match=r"^Could not write in the file"):
@@ -81,7 +81,7 @@ def test_write_at_past_the_end_raises(tmp_path):
     assert file.item_count() == 2
 
 
-# T-013
+# F-PYEX-T-013
 def test_read_only_file_rejects_writes(tmp_path):
     path = tmp_path / "values.bin"
     file_with(path, [4])  # closed at once: nothing keeps a reference
