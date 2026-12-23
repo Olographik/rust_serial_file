@@ -278,15 +278,15 @@ documents.
 
 | Test ID | Date of run | Git hash | Status |
 |---|---|---|---|
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
-P26-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-001` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-002` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-003` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-004` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-005` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-006` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-007` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-008` | 2026-12-23 | `2fc83bf` | ✅ Success |
+| `F-PTRFLD-T-009` | 2026-12-23 | `2fc83bf` | ✅ Success |
 
 #### Notes
 
@@ -294,8 +294,8 @@ P26-12-23 | `2fc83bf` | ✅ Success |
 - Commands: `cargo test` in `serialized_struct_derive/` (5 unit tests);
   `cargo test --all-features` in `serialized_struct/` (17 tests, including
   two `trybuild` runs and 3 `compile_fail` doc tests); `cargo test` in
-  `rust_serial_file/` (242), `rust_python_file/` (7) and `sqlite_bench/` (11); `cargo clippy
-  --all-targets` clean in the touched crates (the one `rust_python_file`
+  `rust_serial_file/` (242), `rust_python_file/` (7) and `sqlite_bench/` (11);
+  `cargo clippy --all-targets` clean in the touched crates (the one `rust_python_file`
   warning, `needless_range_loop` in `src/file/mod.rs`, predates this work).
 - The expected compiler output is stored in
   `serialized_struct/tests/ui/*.stderr`; regenerate with `TRYBUILD=overwrite
