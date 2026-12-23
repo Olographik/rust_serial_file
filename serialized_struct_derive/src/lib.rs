@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 use proc_macro2::{Literal, TokenStream as TokenStream2};
 use quote::quote;
-use syn::{parse_macro_input, DataStruct, DeriveInput, Field, Ident, Type};
+use syn::{parse_macro_input, Data, DataStruct, DeriveInput, Field, Ident, Type};
 
 /// Returns `"usize"` or `"isize"` when `ty` is written as one of these
 /// pointer-sized primitives (`usize`, `core::primitive::usize`,
@@ -41,15 +41,42 @@ fn pointer_sized_name(ty: &Type) -> Option<&'static str> {
     }
 }
 
-/// Builds one compile error per `usize`/`isize` field of a struct, or `None`
-/// when there is none.
+/// Returns the struct to expand, or the compile errors of an input that the
+/// derive named `derive_name` does not support.
+fn supported_struct<'a>(
+    input: &'a DeriveInput,
+    derive_name: &str,
+) -> Result<&'a DataStruct, TokenStream2> {
+    let kind = match &input.data {
+        Data::Struct(data) => {
+            return match reject_pointer_sized_fields(&input.ident, data, derive_name) {
+                Some(errors) => Err(errors),
+                None => Ok(data),
+            };
+        }
+        Data::Enum(_) => "an enum",
+        // The size of a union cannot be computed from its fields here, so it
+        // needs a hand-written implementation.
+        Data::Union(_) => "a union",
+    };
+    let name = &input.ident;
+    let message = format!(
+        "#[derive({derive_name})] supports only structs, and `{name}` is {kind}. Use a struct, \
+         or implement `EncodeRaw`, `DecodeRaw` and `SerializedStruct` by hand for this type."
+    );
+    Err(syn::Error::new_spanned(name, message).to_compile_error())
+}
+
+/// Builds one compile error per `usize`/`isize` field of the struct `name`,
+/// or `None` when there is none.
 ///
 /// The encoded layout must not depend on the target, and these types are
 /// 4 bytes on 32-bit targets (such as `wasm32`) and 8 bytes on 64-bit ones.
-fn reject_pointer_sized_fields(input: &DeriveInput, derive_name: &str) -> Option<TokenStream2> {
-    let syn::Data::Struct(ref data) = input.data else {
-        return None;
-    };
+fn reject_pointer_sized_fields(
+    name: &Ident,
+    data: &DataStruct,
+    derive_name: &str,
+) -> Option<TokenStream2> {
     let errors: Vec<TokenStream2> = data
         .fields
         .iter()
@@ -62,10 +89,9 @@ fn reject_pointer_sized_fields(input: &DeriveInput, derive_name: &str) -> Option
             };
             let message = format!(
                 "#[derive({derive_name})] does not support the `{primitive}` field `{field_name}` \
-                 of `{}`: its size depends on the target platform. Use a fixed-width type \
+                 of `{name}`: its size depends on the target platform. Use a fixed-width type \
                  (for example `u64` or `i64`), or implement `EncodeRaw`, `DecodeRaw` and \
-                 `SerializedStruct` by hand for this struct.",
-                input.ident
+                 `SerializedStruct` by hand for this struct."
             );
             Some(syn::Error::new_spanned(&field.ty, message).to_compile_error())
         })
@@ -123,24 +149,20 @@ fn derive_encode_struct_impl(name: &Ident, s: &DataStruct) -> TokenStream2 {
     )
 }
 
-fn derive_encode_raw_impl(input: &DeriveInput) -> TokenStream2 {
-    let name = &input.ident;
-
-    // We only handle structs with named fields
-    match input.data {
-        syn::Data::Struct(ref s) => derive_encode_struct_impl(name, s),
-        // cannot evaluated the SIZE at compile time to make decision, need custom implementation
-        // syn::Data::Union(ref s) => derive_encode_union_impl(name, s),
-        _ => panic!("#[derive(EncodeRaw)] supports only structs"),
+/// Full `EncodeRaw` expansion: the implementation, or compile errors for an
+/// unsupported input.
+fn expand_encode_raw(input: &DeriveInput) -> TokenStream2 {
+    match supported_struct(input, "EncodeRaw") {
+        Ok(data) => derive_encode_struct_impl(&input.ident, data),
+        Err(errors) => errors,
     }
 }
 
-/// Full `EncodeRaw` expansion: compile errors for pointer-sized fields, or
-/// the implementation.
-fn expand_encode_raw(input: &DeriveInput) -> TokenStream2 {
-    reject_pointer_sized_fields(input, "EncodeRaw").unwrap_or_else(|| derive_encode_raw_impl(input))
-}
-
+/// Implements `EncodeRaw` for a struct, field by field in declaration order.
+///
+/// The fields must have a fixed width: a `usize` or `isize` field, an enum,
+/// and a union are refused with a compile error. A type alias of `usize` is
+/// refused by the compiler, because `usize` does not implement the traits.
 #[proc_macro_derive(EncodeRaw)]
 pub fn derive_encode_raw(input: TokenStream) -> TokenStream {
     expand_encode_raw(&parse_macro_input!(input as DeriveInput)).into()
@@ -170,18 +192,13 @@ fn derive_decode_raw_wrap(name: &Ident, internal: impl Into<TokenStream2>) -> To
         }
     }
 }
-fn derive_decode_raw_impl(input: &DeriveInput) -> TokenStream2 {
-    let name = &input.ident;
-
-    let field_inits = match input.data {
-        syn::Data::Struct(ref s) => match &s.fields {
-            syn::Fields::Named(ref f) => f.named.iter().enumerate().map(derive_decode_field),
-            syn::Fields::Unnamed(ref f) => f.unnamed.iter().enumerate().map(derive_decode_field),
-            syn::Fields::Unit => {
-                return derive_decode_raw_wrap(name, quote! {Self{}});
-            }
-        },
-        _ => panic!("#[derive(DecodeRaw)] supports only structs"),
+fn derive_decode_struct_impl(name: &Ident, s: &DataStruct) -> TokenStream2 {
+    let field_inits = match &s.fields {
+        syn::Fields::Named(ref f) => f.named.iter().enumerate().map(derive_decode_field),
+        syn::Fields::Unnamed(ref f) => f.unnamed.iter().enumerate().map(derive_decode_field),
+        syn::Fields::Unit => {
+            return derive_decode_raw_wrap(name, quote! {Self{}});
+        }
     };
 
     derive_decode_raw_wrap(
@@ -193,12 +210,20 @@ fn derive_decode_raw_impl(input: &DeriveInput) -> TokenStream2 {
         },
     )
 }
-/// Full `DecodeRaw` expansion: compile errors for pointer-sized fields, or
-/// the implementation.
+/// Full `DecodeRaw` expansion: the implementation, or compile errors for an
+/// unsupported input.
 fn expand_decode_raw(input: &DeriveInput) -> TokenStream2 {
-    reject_pointer_sized_fields(input, "DecodeRaw").unwrap_or_else(|| derive_decode_raw_impl(input))
+    match supported_struct(input, "DecodeRaw") {
+        Ok(data) => derive_decode_struct_impl(&input.ident, data),
+        Err(errors) => errors,
+    }
 }
 
+/// Implements `DecodeRaw` for a struct, field by field in declaration order.
+///
+/// The fields must have a fixed width: a `usize` or `isize` field, an enum,
+/// and a union are refused with a compile error. A type alias of `usize` is
+/// refused by the compiler, because `usize` does not implement the traits.
 #[proc_macro_derive(DecodeRaw)]
 pub fn derive_decode_raw(input: TokenStream) -> TokenStream {
     expand_decode_raw(&parse_macro_input!(input as DeriveInput)).into()
@@ -235,33 +260,35 @@ fn derive_serialized_wrap(
     }
 }
 /// Full `SerializedStruct` expansion (also implementing `EncodeRaw` and
-/// `DecodeRaw`): compile errors for pointer-sized fields, or the
-/// implementations.
+/// `DecodeRaw`): the implementations, or compile errors for an unsupported
+/// input.
 fn expand_serialized_struct(input: &DeriveInput) -> TokenStream2 {
-    if let Some(errors) = reject_pointer_sized_fields(input, "SerializedStruct") {
-        return errors;
-    }
+    let data = match supported_struct(input, "SerializedStruct") {
+        Ok(data) => data,
+        Err(errors) => return errors,
+    };
     let name = &input.ident;
 
-    let encode_impl = derive_encode_raw_impl(input);
-    let decode_impl = derive_decode_raw_impl(input);
+    let encode_impl = derive_encode_struct_impl(name, data);
+    let decode_impl = derive_decode_struct_impl(name, data);
 
-    let field_inits = match input.data {
-        syn::Data::Struct(ref s) => match &s.fields {
-            syn::Fields::Named(ref f) => f.named.iter().enumerate().map(derive_serialized_field),
-            syn::Fields::Unnamed(ref f) => {
-                f.unnamed.iter().enumerate().map(derive_serialized_field)
-            }
-            syn::Fields::Unit => {
-                return derive_serialized_wrap(name, quote! {0}, &encode_impl, &decode_impl);
-            }
-        },
-        _ => panic!("#[derive(EncodeRaw)] supports only structs"),
+    let field_inits = match &data.fields {
+        syn::Fields::Named(ref f) => f.named.iter().enumerate().map(derive_serialized_field),
+        syn::Fields::Unnamed(ref f) => f.unnamed.iter().enumerate().map(derive_serialized_field),
+        syn::Fields::Unit => {
+            return derive_serialized_wrap(name, quote! {0}, &encode_impl, &decode_impl);
+        }
     };
 
     derive_serialized_wrap(name, quote! {#(#field_inits)*}, &encode_impl, &decode_impl)
 }
 
+/// Implements `EncodeRaw`, `DecodeRaw` and `SerializedStruct` for a struct.
+/// `SIZE` is the sum of the `SIZE` of its fields.
+///
+/// The fields must have a fixed width: a `usize` or `isize` field, an enum,
+/// and a union are refused with a compile error. A type alias of `usize` is
+/// refused by the compiler, because `usize` does not implement the traits.
 #[proc_macro_derive(SerializedStruct)]
 pub fn derive_serialized_struct(input: TokenStream) -> TokenStream {
     expand_serialized_struct(&parse_macro_input!(input as DeriveInput)).into()
@@ -271,7 +298,7 @@ pub fn derive_serialized_struct(input: TokenStream) -> TokenStream {
 mod tests {
     use super::{
         expand_decode_raw, expand_encode_raw, expand_serialized_struct, pointer_sized_name,
-        reject_pointer_sized_fields,
+        supported_struct,
     };
 
     fn parse(input: &str) -> syn::DeriveInput {
@@ -287,6 +314,7 @@ mod tests {
         pointer_sized_name(&syn::parse_str(ty).unwrap())
     }
 
+    // F-PTRFLD-T-001
     #[test]
     fn detects_pointer_sized_types() {
         assert_eq!(name_of("usize"), Some("usize"));
@@ -313,30 +341,32 @@ mod tests {
         assert_eq!(name_of("<T as Trait>::usize"), None);
     }
 
+    // F-PTRFLD-T-004
     #[test]
     fn rejects_only_structs_with_pointer_sized_fields() {
-        let named: syn::DeriveInput =
-            syn::parse_str("struct A { a: u8, b: usize, c: isize }").unwrap();
-        let errors = reject_pointer_sized_fields(&named, "SerializedStruct")
+        let named = parse("struct A { a: u8, b: usize, c: isize }");
+        let errors = supported_struct(&named, "SerializedStruct")
+            .err()
             .unwrap()
             .to_string();
         assert_eq!(errors.matches("compile_error").count(), 2);
         assert!(errors.contains("`usize` field `b` of `A`"));
         assert!(errors.contains("`isize` field `c` of `A`"));
 
-        let tuple: syn::DeriveInput = syn::parse_str("struct B(u32, usize);").unwrap();
-        let errors = reject_pointer_sized_fields(&tuple, "EncodeRaw")
+        let tuple = parse("struct B(u32, usize);");
+        let errors = supported_struct(&tuple, "EncodeRaw")
+            .err()
             .unwrap()
             .to_string();
         assert!(errors.contains("#[derive(EncodeRaw)]"));
         assert!(errors.contains("`usize` field `1` of `B`"));
 
-        for accepted in ["struct C { a: u64 }", "struct D;", "enum E { X }"] {
-            let input: syn::DeriveInput = syn::parse_str(accepted).unwrap();
-            assert!(reject_pointer_sized_fields(&input, "DecodeRaw").is_none());
+        for accepted in ["struct C { a: u64 }", "struct D;"] {
+            assert!(supported_struct(&parse(accepted), "DecodeRaw").is_ok());
         }
     }
 
+    // F-PTRFLD-T-006
     #[test]
     fn expands_named_tuple_and_unit_structs() {
         let named = compact(expand_serialized_struct(&parse(
@@ -369,6 +399,7 @@ mod tests {
         assert!(!decode.contains("EncodeRaw"));
     }
 
+    // F-PTRFLD-T-004
     #[test]
     fn expansions_report_pointer_sized_fields() {
         for expanded in [
@@ -382,21 +413,27 @@ mod tests {
         }
     }
 
+    // F-PTRFLD-T-008
     #[test]
-    #[should_panic(expected = "supports only structs")]
-    fn serialized_struct_rejects_enums() {
-        expand_serialized_struct(&parse("enum A { X }"));
-    }
-
-    #[test]
-    #[should_panic(expected = "#[derive(EncodeRaw)] supports only structs")]
-    fn encode_raw_rejects_enums() {
-        expand_encode_raw(&parse("enum A { X }"));
-    }
-
-    #[test]
-    #[should_panic(expected = "#[derive(DecodeRaw)] supports only structs")]
-    fn decode_raw_rejects_unions() {
-        expand_decode_raw(&parse("union A { x: u8 }"));
+    fn expansions_reject_enums_and_unions() {
+        type Expand = fn(&syn::DeriveInput) -> proc_macro2::TokenStream;
+        let derives: [(&str, Expand); 3] = [
+            ("SerializedStruct", expand_serialized_struct),
+            ("EncodeRaw", expand_encode_raw),
+            ("DecodeRaw", expand_decode_raw),
+        ];
+        for (derive_name, expand) in derives {
+            for (source, described) in [
+                ("enum A { X }", "`A` is an enum"),
+                ("union B { x: u8 }", "`B` is a union"),
+            ] {
+                let text = expand(&parse(source)).to_string();
+                assert_eq!(text.matches("compile_error").count(), 1, "{text}");
+                let expected =
+                    format!("#[derive({derive_name})] supports only structs, and {described}.");
+                assert!(text.contains(&expected), "{text}");
+                assert!(!text.contains("impl "), "{text}");
+            }
+        }
     }
 }

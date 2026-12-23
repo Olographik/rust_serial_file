@@ -1,0 +1,17 @@
+error: #[derive(SerializedStruct)] supports only structs, and `Mode` is an enum. Use a struct, or implement `EncodeRaw`, `DecodeRaw` and `SerializedStruct` by hand for this type.
+ --> tests/ui/enums_and_unions.rs:4:6
+  |
+4 | enum Mode {
+  |      ^^^^
+
+error: #[derive(EncodeRaw)] supports only structs, and `Level` is an enum. Use a struct, or implement `EncodeRaw`, `DecodeRaw` and `SerializedStruct` by hand for this type.
+  --> tests/ui/enums_and_unions.rs:10:6
+   |
+10 | enum Level {
+   |      ^^^^^
+
+error: #[derive(DecodeRaw)] supports only structs, and `Number` is a union. Use a struct, or implement `EncodeRaw`, `DecodeRaw` and `SerializedStruct` by hand for this type.
+  --> tests/ui/enums_and_unions.rs:15:7
+   |
+15 | union Number {
+   |       ^^^^^^
