@@ -1,17 +1,17 @@
 ---
 type: test
 short_name: COMPACT
-status: approved
+status: done
 features:
   - ../../../features/single/dynamic_storage.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Paired files and compaction
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.1
+- **Revision:** 0.2
 - **Short description:** A struct file and its blob file are used together, and
   compaction removes the holes while every record keeps its value.
 
@@ -39,6 +39,7 @@ documents, or existing tests.
 
 | Revision | Date | Author | Changes |
 |---|---|---|---|
+| 0.2 | 2026-12-23 | `Olographik` | Added missing method signatures to the Interface under test, after the first run. No case changed. |
 
 ## Interface under test
 
@@ -83,7 +84,7 @@ impl<T: SerializedStruct> StructBlobFile<T> {
     pub fn compact(&mut self) -> Result<BlobStats>;           // T: BlobFields
 }
 // Rows: serial_write(value), serial_write_at(index, value), serial_get(index),
-//   serial_len() from the traits adapter::abstract_serial_write::SerialDataWriter
+//   serial_len() -> usize from the traits adapter::abstract_serial_write::SerialDataWriter
 //   and adapter::abstract_serial_read::SerialDataReader
 // FileMetadata (file::file_metadata): update_raw_metadata(&mut self, &[u8]) -> Result<()>
 
@@ -246,23 +247,27 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-COMPACT-TC-001` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-002` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-003` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-004` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-005` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-006` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-007` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-008` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-009` | — | — | ⏳ Not run |
-| `BBT-COMPACT-TC-010` | — | — | ⏳ Not run |
+| `BBT-COMPACT-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-008` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-009` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-COMPACT-TC-010` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- Failed cases: none.
 
 ## Out of scope
 

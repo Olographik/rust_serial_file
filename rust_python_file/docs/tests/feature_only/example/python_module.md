@@ -1,10 +1,10 @@
 ---
 type: test
 short_name: PYMODULE
-status: approved
+status: done
 features:
   - ../../../features/single/example.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Python module
@@ -160,20 +160,24 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-PYMODULE-TC-001` | — | — | ⏳ Not run |
-| `BBT-PYMODULE-TC-002` | — | — | ⏳ Not run |
-| `BBT-PYMODULE-TC-003` | — | — | ⏳ Not run |
-| `BBT-PYMODULE-TC-004` | — | — | ⏳ Not run |
-| `BBT-PYMODULE-TC-005` | — | — | ⏳ Not run |
-| `BBT-PYMODULE-TC-006` | — | — | ⏳ Not run |
-| `BBT-PYMODULE-TC-007` | — | — | ⏳ Not run |
+| `BBT-PYMODULE-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-PYMODULE-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-PYMODULE-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-PYMODULE-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-PYMODULE-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-PYMODULE-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-PYMODULE-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0, Python 3.13.18, pytest 9.1.1.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- Failed cases: none.
 
 ## Out of scope
 

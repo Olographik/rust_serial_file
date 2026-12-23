@@ -1,10 +1,10 @@
 ---
 type: test
 short_name: BENCHREP
-status: approved
+status: done
 features:
   - ../../../features/single/sqlite_comparison.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Benchmark run and report
@@ -153,19 +153,25 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-BENCHREP-TC-001` | — | — | ⏳ Not run |
-| `BBT-BENCHREP-TC-002` | — | — | ⏳ Not run |
-| `BBT-BENCHREP-TC-003` | — | — | ⏳ Not run |
-| `BBT-BENCHREP-TC-004` | — | — | ⏳ Not run |
-| `BBT-BENCHREP-TC-005` | — | — | ⏳ Not run |
-| `BBT-BENCHREP-TC-006` | — | — | ⏳ Not run |
+| `BBT-BENCHREP-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-BENCHREP-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-BENCHREP-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-BENCHREP-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-BENCHREP-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-BENCHREP-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0, SQLite 3.54.1.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- The reported ratios come from the unrounded times. They were accepted when
+  they are possible given the rounding of the displayed times.
+- Failed cases: none.
 
 ## Out of scope
 

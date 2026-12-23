@@ -1,10 +1,10 @@
 ---
 type: test
 short_name: REJFIELD
-status: approved
+status: done
 features:
   - ../../../features/single/pointer_sized_fields.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Rejection of pointer-sized fields
@@ -185,21 +185,28 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-REJFIELD-TC-001` | — | — | ⏳ Not run |
-| `BBT-REJFIELD-TC-002` | — | — | ⏳ Not run |
-| `BBT-REJFIELD-TC-003` | — | — | ⏳ Not run |
-| `BBT-REJFIELD-TC-004` | — | — | ⏳ Not run |
-| `BBT-REJFIELD-TC-005` | — | — | ⏳ Not run |
-| `BBT-REJFIELD-TC-006` | — | — | ⏳ Not run |
-| `BBT-REJFIELD-TC-007` | — | — | ⏳ Not run |
-| `BBT-REJFIELD-TC-008` | — | — | ⏳ Not run |
+| `BBT-REJFIELD-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-REJFIELD-TC-008` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- For an enum, the message names `EncodeRaw` although the derive is
+  `SerializedStruct`, and is reported as a panic of the macro. The expected
+  text is present, so the case passed.
+- Failed cases: none.
 
 ## Out of scope
 

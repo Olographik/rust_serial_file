@@ -1,17 +1,17 @@
 ---
 type: test
 short_name: THRLOCK
-status: approved
+status: done
 features:
   - ../../../features/single/file_lock.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Coordinating threads on one file
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.1
+- **Revision:** 0.2
 - **Short description:** Many threads can read one file, or one thread can
   write it, and views and buffers keep the lock while they live.
 
@@ -38,6 +38,7 @@ documents, or existing tests.
 
 | Revision | Date | Author | Changes |
 |---|---|---|---|
+| 0.2 | 2026-12-23 | `Olographik` | Added missing method signatures to the Interface under test, after the first run. No case changed. |
 
 ## Interface under test
 
@@ -62,15 +63,20 @@ impl FileLock {
     pub fn recover(&self) -> Result<Option<PoisonReport>>;
 }
 // Guards dereference to FileMetadata; only the write guard gives &mut access.
-// FileMetadata (file::file_metadata): element_count(&self) -> Result<u64>;
+// FileMetadata (file::file_metadata):
+//   open_or_create(path, element_size: u64, data_offset: u64) -> Result<Self>;
+//   element_count(&self) -> Result<u64>;
 //   file_len(&self) -> Result<u64>; append_row(&mut self, &[u8]) -> Result<()>;
 //   write_row(&mut self, index: u64, &[u8]) -> Result<()>;
 //   read_row(&self, index: u64, &mut [u8]) -> Result<()>
 // Result is anyhow::Result.
 // BufferedWriter::with_capacity(&mut FileMetadata, rows: usize) -> Result<Self>;
-//   write_row(&mut self, index: u64, &[u8]) -> Result<()>   (file::buffered_writer)
+//   write_row(&mut self, index: u64, &[u8]) -> Result<()>   (file::buffered_writer);
+//   an index equal to the number of rows appends
 // StructFile::<T, M>::new(metadata: M) -> Result<Self>      (file::struct_file)
-//   accepts a guard; serial_write, serial_get, serial_len come from the traits
+//   accepts a guard. serial_write(&mut self, value: T) -> Result<()>,
+//   serial_get(&self, index: usize) -> Result<T> and
+//   serial_len(&self) -> usize come from the traits
 //   adapter::abstract_serial_write::SerialDataWriter and
 //   adapter::abstract_serial_read::SerialDataReader
 ```
@@ -227,24 +233,30 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-THRLOCK-TC-001` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-002` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-003` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-004` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-005` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-006` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-007` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-008` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-009` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-010` | — | — | ⏳ Not run |
-| `BBT-THRLOCK-TC-011` | — | — | ⏳ Not run |
+| `BBT-THRLOCK-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-008` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-009` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-010` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-THRLOCK-TC-011` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- Compiler errors showed the runner the public signature of `serial_write`; it
+  opened no source file.
+- Failed cases: none.
 
 ## Out of scope
 

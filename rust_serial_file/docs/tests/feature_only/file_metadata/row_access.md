@@ -1,10 +1,10 @@
 ---
 type: test
 short_name: ROWACC
-status: approved
+status: done
 features:
   - ../../../features/single/file_metadata.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Raw row access
@@ -231,25 +231,29 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-ROWACC-TC-001` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-002` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-003` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-004` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-005` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-006` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-007` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-008` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-009` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-010` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-011` | — | — | ⏳ Not run |
-| `BBT-ROWACC-TC-012` | — | — | ⏳ Not run |
+| `BBT-ROWACC-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-008` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-009` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-010` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-011` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-ROWACC-TC-012` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- Failed cases: none.
 
 ## Out of scope
 

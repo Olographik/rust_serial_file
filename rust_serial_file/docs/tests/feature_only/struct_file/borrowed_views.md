@@ -1,10 +1,10 @@
 ---
 type: test
 short_name: VIEWS
-status: approved
+status: done
 features:
   - ../../../features/single/struct_file.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Views over borrowed files
@@ -175,20 +175,26 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-VIEWS-TC-001` | — | — | ⏳ Not run |
-| `BBT-VIEWS-TC-002` | — | — | ⏳ Not run |
-| `BBT-VIEWS-TC-003` | — | — | ⏳ Not run |
-| `BBT-VIEWS-TC-004` | — | — | ⏳ Not run |
-| `BBT-VIEWS-TC-005` | — | — | ⏳ Not run |
-| `BBT-VIEWS-TC-006` | — | — | ⏳ Not run |
-| `BBT-VIEWS-TC-007` | — | — | ⏳ Not run |
+| `BBT-VIEWS-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-VIEWS-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-VIEWS-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-VIEWS-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-VIEWS-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-VIEWS-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-VIEWS-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- Compiler errors showed the runner the public declaration of `StructFile`; it
+  opened no source file.
+- Failed cases: none.
 
 ## Out of scope
 

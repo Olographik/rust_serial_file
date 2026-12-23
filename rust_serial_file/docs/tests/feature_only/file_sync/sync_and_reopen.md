@@ -1,17 +1,17 @@
 ---
 type: test
 short_name: SYNCOPEN
-status: approved
+status: done
 features:
   - ../../../features/single/file_sync.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Synchronizing and reopening
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.1
+- **Revision:** 0.2
 - **Short description:** After a synchronization, the file on disk holds
   exactly the rows the program sees, at every layer.
 
@@ -39,6 +39,7 @@ documents, or existing tests.
 
 | Revision | Date | Author | Changes |
 |---|---|---|---|
+| 0.2 | 2026-12-23 | `Olographik` | Added missing method signatures to the Interface under test, after the first run. No case changed. |
 
 ## Interface under test
 
@@ -62,9 +63,9 @@ pub struct FileAtlasSyncError<K> { pub failures: Vec<(K, anyhow::Error)> }  // f
 // FileMetadata::open_or_create(path, element_size: u64, data_offset: u64) -> Result<Self>;
 //   append_row(&mut self, &[u8]); reserve_rows(&mut self, count: u64); element_count(&self) -> Result<u64>
 // BufferedWriter::with_capacity(&mut FileMetadata, rows: usize) -> Result<Self>;
-//   write_row(&mut self, index: u64, &[u8])
+//   write_row(&mut self, index: u64, &[u8]); an index equal to the number of rows appends
 // StructFile::<T>::open_or_create(path, data_offset: u64) -> Result<Self>;
-//   serial_write(value), serial_len()  (traits adapter::abstract_serial_write::SerialDataWriter
+//   serial_write(value), serial_len() -> usize  (traits adapter::abstract_serial_write::SerialDataWriter
 //   and adapter::abstract_serial_read::SerialDataReader)
 // StructReadOnlyFile<'a, T> = StructFile<T, &'a FileMetadata>
 // FileLock::open_or_create(path, element_size, data_offset) -> Result<Self>; write(&self) -> Result<guard>
@@ -206,22 +207,26 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-SYNCOPEN-TC-001` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-002` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-003` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-004` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-005` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-006` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-007` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-008` | — | — | ⏳ Not run |
-| `BBT-SYNCOPEN-TC-009` | — | — | ⏳ Not run |
+| `BBT-SYNCOPEN-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-008` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-SYNCOPEN-TC-009` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- Failed cases: none.
 
 ## Out of scope
 

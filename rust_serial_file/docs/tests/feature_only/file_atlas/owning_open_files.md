@@ -1,17 +1,17 @@
 ---
 type: test
 short_name: OWNFILES
-status: approved
+status: done
 features:
   - ../../../features/single/file_atlas.md
-verified_commit: none
+verified_commit: cb52a4e
 ---
 
 # Owning the open files of an application
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.1
+- **Revision:** 0.2
 - **Short description:** The atlas opens each file once under a key, keeps
   other processes out, and gives safe access from every thread.
 
@@ -39,6 +39,7 @@ documents, or existing tests.
 
 | Revision | Date | Author | Changes |
 |---|---|---|---|
+| 0.2 | 2026-12-23 | `Olographik` | Added missing method signatures to the Interface under test, after the first run. No case changed. |
 
 ## Interface under test
 
@@ -76,7 +77,8 @@ pub enum FileAtlasError { KeyAlreadyPresent, KeyNotFound, InUse, FileLocked }
 
 // FileLock (file::file_lock): read(&self), write(&self) -> Result<guard>,
 //   recover(&self) -> Result<Option<PoisonReport>>; guards dereference to FileMetadata
-// serial_write and serial_get come from adapter::abstract_serial_write::SerialDataWriter
+// serial_write(&mut self, value: T) -> Result<()> and
+//   serial_get(&self, index: usize) -> Result<T> come from adapter::abstract_serial_write::SerialDataWriter
 //   and adapter::abstract_serial_read::SerialDataReader
 // FileMetadata (file::file_metadata): element_count(&self) -> Result<u64>;
 //   file_len(&self) -> Result<u64>; append_row(&mut self, &[u8]) -> Result<()>;
@@ -263,26 +265,32 @@ Latest run of each case: ✅ **Passed**, ❌ **Failed**, or ⏳ **Not run**. Use
 
 | ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `BBT-OWNFILES-TC-001` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-002` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-003` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-004` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-005` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-006` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-007` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-008` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-009` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-010` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-011` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-012` | — | — | ⏳ Not run |
-| `BBT-OWNFILES-TC-013` | — | — | ⏳ Not run |
+| `BBT-OWNFILES-TC-001` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-002` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-003` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-004` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-005` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-006` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-007` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-008` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-009` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-010` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-011` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-012` | 2026-12-23 | `cb52a4e` | ✅ Passed |
+| `BBT-OWNFILES-TC-013` | 2026-12-23 | `cb52a4e` | ✅ Passed |
 
 ## Run notes
 
 For the latest run: the environment, whether it was isolated, the project
 files opened by the runner, and the observed result of each failed case.
 
-- None.
+- Environment: Linux x86_64, Rust 1.97.0.
+- Isolated: run by a separate agent on a copy of the product without its
+  documents and existing tests.
+- Project files opened: this document only.
+- Compiler errors showed the runner the public signature of `serial_write`; it
+  opened no source file.
+- Failed cases: none.
 
 ## Out of scope
 
