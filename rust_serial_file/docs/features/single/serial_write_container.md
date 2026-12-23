@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.2
+- **Revision:** 0.3
 - **Short description:** Define a shared write interface for serial collections
   backed by in-memory containers, files, databases, and other storage.
 
@@ -51,6 +51,7 @@ writer contract.
 | Revision | Date | Author | Changes |
 |---|---|---|---|
 | 0.2 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/data_container/serial_write_container.md` and converted to the feature document format: YAML header, unique IDs (`RSF-FR-…` became `F-SWRITE-FR-…`, likewise `DS`; `RSF-RS-…` became `F-SWRITE-LP-…`; `P-…` and `T-…` became `F-SWRITE-P-…` and `F-SWRITE-T-…`), Revision column, separate test tables, and closing phases. Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.3 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -262,10 +263,8 @@ pub trait SerialDataWriter<T> {
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

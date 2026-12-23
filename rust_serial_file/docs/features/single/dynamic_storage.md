@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.4
+- **Revision:** 0.5
 - **Short description:** Store variable-length byte values and strings in a
   companion blob file, referenced from fixed-width struct-file rows by `BlobRef
   { offset, len }`, with free-space reuse and an explicit compaction
@@ -69,6 +69,7 @@ Design decisions, approved by Olographik:
 | 0.2 | 2026-11-25 | Olographik | Planning reflection: `BlobRef` as offset + length and the error on a leftover `.compact` file confirmed by the owner; capacity rounding remains open. No requirement changed. |
 | 0.3 | 2026-11-25 | Olographik | Implemented (`F-DYNSTO-P-001` to `F-DYNSTO-P-006`). Modified `F-DYNSTO-FR-006` (stats fields), `F-DYNSTO-FR-008` (one copy per reference), `F-DYNSTO-FR-010` (`StructBlobFile` API: views returned in a `Result`), `F-DYNSTO-FR-011` (guard accessors), `F-DYNSTO-FR-012` (adds `compact_blob`, new files stay OS-locked), `F-DYNSTO-DS-005` (the in-memory index covers every block). Added `F-DYNSTO-FR-015` (`FileMetadata::path`), `F-DYNSTO-FR-016` (compaction steps and recovery messages). Test `F-DYNSTO-T-014` redefined; tests `F-DYNSTO-T-015` to `F-DYNSTO-T-024` added. Public API, performance, reflection, results and coverage updated. |
 | 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/dynamic_storage.md` and converted to the feature document format: YAML header, unique IDs (`DYN-RSF-FR-…` became `F-DYNSTO-FR-…`, likewise `DS`; `DYN-RSF-RS-…` became `F-DYNSTO-LP-…`; `P-…` and `T-…` became `F-DYNSTO-P-…` and `F-DYNSTO-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -352,10 +353,8 @@ leave a row pointing to garbage.
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

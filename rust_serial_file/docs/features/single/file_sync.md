@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.3
+- **Revision:** 0.4
 - **Short description:** Add explicit durability points (`sync_data` /
   `sync_all`) to `FileMetadata`, `BufferedWriter`, `StructFile`, `FileLock` and
   `FileAtlas`, so callers can persist written rows without closing the file.
@@ -60,6 +60,7 @@ same logical row count.
 |---|---|---|---|
 | 0.2 | 2026-11-25 | Olographik | Implemented (`F-FSYNC-P-001` to `F-FSYNC-P-005`). Modified `F-FSYNC-FR-003` (the reservation is released only while the file still ends at this handle's reservation) and `F-FSYNC-FR-007` (atlas syncs use `sync_data`; failures are reported as `FileAtlasSyncError<K>`, which needs `K: Clone + Debug + Send + Sync + 'static`). Added test `F-FSYNC-T-011`. Public API, decisions, checklist, test results, notes, coverage and reflection updated; related documents point to this one. |
 | 0.3 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/file_sync.md` and converted to the feature document format: YAML header, unique IDs (`SYN-RSF-FR-…` became `F-FSYNC-FR-…`, likewise `DS`; `SYN-RSF-RS-…` became `F-FSYNC-LP-…`; `P-…` and `T-…` became `F-FSYNC-P-…` and `F-FSYNC-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -248,10 +249,8 @@ Typical use: write a batch, then `file.sync_data()?` as a commit point.
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

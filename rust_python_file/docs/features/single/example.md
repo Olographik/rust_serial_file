@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.4
+- **Revision:** 0.5
 - **Short description:** Migrate the `rust_python_file` example
   (`ExamplStruct`, `PyExampleFile`, `PyPosition`) from the removed
   `rust_serial_file` file API to `StructFile<T>`, keeping the Python API
@@ -81,6 +81,7 @@ The old types map to the new API as follows:
 | 0.2 | 2026-11-11 | `Olographik` | Before implementation: compile the crate to a Python module and test the binding from Python. Added `F-PYEX-FR-010` (build-and-test script) and `F-PYEX-FR-011` (Python tests). Modified `F-PYEX-LP-004` (the stub is a git-ignored build output, so it is compared with the copy generated before the migration, not a committed file). Added phase `F-PYEX-P-005` (Python binding tests); Coverage and Documentation renumbered to `F-PYEX-P-007` and `F-PYEX-P-008`. Added tests `F-PYEX-T-008` to `F-PYEX-T-014`. Updated Overview, Scope, Assumptions, Compatibility, planning reflection, and Out of scope. |
 | 0.3 | 2026-11-25 | `Olographik` | Made pyo3's `extension-module` an opt-in crate feature so `cargo test` links its test binaries on every platform. Added `F-PYEX-LP-005` and test `F-PYEX-T-015`. Added phase `F-PYEX-P-006` (opt-in `extension-module`); Coverage and Documentation renumbered to `F-PYEX-P-007` and `F-PYEX-P-008` and redone. Assumptions, test results, notes, coverage and reflection updated. |
 | 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_python_file/doc/requirements/file/example.md` and converted to the feature document format: YAML header, unique IDs (`RPF-EX-FR-…` became `F-PYEX-FR-…`, likewise `DS`; `RPF-EX-RS-…` became `F-PYEX-LP-…`; `P-…` and `T-…` became `F-PYEX-P-…` and `F-PYEX-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. The phase added in revision 0.3 was renumbered from `P-008` to `F-PYEX-P-006`, and the closing phases from `P-009` and `P-010` to `F-PYEX-P-007` and `F-PYEX-P-008`, to remove a gap. |
+| 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -367,10 +368,8 @@ impl PyExampleFile {
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

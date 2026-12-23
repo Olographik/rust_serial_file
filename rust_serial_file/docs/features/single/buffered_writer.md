@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.3
+- **Revision:** 0.4
 - **Short description:** Define a buffered, write-only row writer that borrows
   `FileMetadata` and batches fixed-size row writes.
 
@@ -66,6 +66,7 @@ a durability point (`F-BUFWR-DS-008`).
 |---|---|---|---|
 | 0.2 | 2026-11-25 | `Olographik` | No requirement changed. The Overview links to [file_sync.md](file_sync.md) for the sync methods. |
 | 0.3 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/buffered_writer.md` and converted to the feature document format: YAML header, unique IDs (`RSF-BW-FR-…` became `F-BUFWR-FR-…`, likewise `DS`; `RSF-BW-RS-…` became `F-BUFWR-LP-…`; `P-…` and `T-…` became `F-BUFWR-P-…` and `F-BUFWR-T-…`), Revision column, separate test tables, and closing phases. Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. The signatures in the Public API are now stated as exact, and `is_empty` was added to them. |
 
 ## Goals and scope
 
@@ -178,8 +179,7 @@ a durability point (`F-BUFWR-DS-008`).
 The required public type is `BufferedWriter`, exported from
 `rust_serial_file::file`.
 
-The following signatures are illustrative; names may follow existing module
-conventions as long as the required behavior is preserved:
+The public signatures are:
 
 ```rust
 pub struct BufferedWriter<'a> { /* private fields */ }
@@ -199,6 +199,8 @@ impl<'a> BufferedWriter<'a> {
     pub fn flush(&mut self) -> anyhow::Result<()>;
 
     pub fn len(&self) -> u64;
+
+    pub fn is_empty(&self) -> bool;
 }
 ```
 
@@ -376,10 +378,8 @@ impl<'a> BufferedWriter<'a> {
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

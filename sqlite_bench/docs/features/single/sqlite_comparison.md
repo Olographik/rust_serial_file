@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.5
+- **Revision:** 0.6
 - **Short description:** A separate benchmark crate that measures the read and
   write performance of `StructFile` against an equivalent SQLite database on
   the same time-series workload, with comparable durability settings.
@@ -54,6 +54,7 @@ it.
 | 0.3 | 2026-11-25 | Olographik | Implemented (`F-SQLCMP-P-001` to `F-SQLCMP-P-009`) and first results recorded in `sqlite_bench/results/summary.md`. Modified `F-SQLCMP-FR-005` (batch append as one block write), `F-SQLCMP-FR-008` (separate hit and miss benchmarks), `F-SQLCMP-FR-009` (range as `time >= ? LIMIT ?`), `F-SQLCMP-FR-011` (insert and remove in the same iteration), `F-SQLCMP-FR-013` (sizes measured by the report binary), `F-SQLCMP-FR-016` (sizes up to 100 000, both profiles), `F-SQLCMP-DS-004` (fixture reuse). Added `F-SQLCMP-FR-017` (`SQLITE_BENCH_SIZES`, `SQLITE_BENCH_DIR`). Tests `F-SQLCMP-T-007` and `F-SQLCMP-T-008` added; `F-SQLCMP-T-005` location corrected. Checklist, results, coverage and reflection updated. |
 | 0.4 | 2026-11-25 | Olographik | Modified `F-SQLCMP-FR-005`: batch appends use `StructFile::write_multiple(len, batch)` now that it takes a start index ([struct_file.md](../../../../rust_serial_file/docs/features/single/struct_file.md) revision 0.6). The `append_batch` group was re-run and the summary regenerated. Scope, reflection and notes updated. |
 | 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `sqlite_bench/doc/requirements/sqlite_comparison.md` and converted to the feature document format: YAML header, unique IDs (`SQC-SQB-FR-…` became `F-SQLCMP-FR-…`, likewise `DS`; `SQC-SQB-RS-…` became `F-SQLCMP-LP-…`; `P-…` and `T-…` became `F-SQLCMP-P-…` and `F-SQLCMP-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.6 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. The Public API now gives the exact commands, the arguments of the report, and the benchmark names. |
 
 ## Goals and scope
 
@@ -138,19 +139,25 @@ it.
 
 ## Public API
 
-No library API. Entry points:
+No library API. Entry points, run in the `sqlite_bench/` folder:
 
 ```text
-cargo bench -p sqlite_bench                        # all benchmarks
-cargo bench -p sqlite_bench -- append              # one group
-SQLITE_BENCH_LARGE=1 cargo bench -p sqlite_bench   # include 10M records
-cargo run -p sqlite_bench --release --bin sqlite_bench_report
+cargo bench                                 # all benchmarks
+cargo bench --bench compare -- append       # one group
+SQLITE_BENCH_LARGE=1 cargo bench            # include 10M records
+SQLITE_BENCH_SIZES=1000,100000 cargo bench  # only these record counts
+cargo run --release --bin sqlite_bench_report -- [criterion dir] [output file]
 ```
 
-Internal modules (`src/`): `record` (Sample, generator, checksum),
-`serial_store` and `sqlite_store` (setup and operations behind the same small
-interface so each benchmark is written once per operation), `profile`
-(durability profiles).
+The report reads `target/criterion` and writes `results/summary.md` by default.
+It fails with a message asking to run `cargo bench` when there are no results.
+
+A benchmark is named `{operation}/{storage}[_{profile}]/{record count}`. The
+storage is `struct_file`, `struct_blob_file`, or `sqlite`; the profile, `fast`
+or `durable`, is present for write operations only. The operations are
+`append_one`, `append_batch`, `scan`, `random_read`, `search_hit`,
+`search_miss`, `range`, `update`, `insert_remove`, `open`, `named_append`,
+`named_scan`, and `named_update`.
 
 ## Errors and failure behavior
 
@@ -267,10 +274,8 @@ interface so each benchmark is written once per operation), `profile`
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

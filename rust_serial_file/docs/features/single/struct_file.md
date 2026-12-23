@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.7
+- **Revision:** 0.8
 - **Short description:** Specify a typed, file-backed serial collection that is
   generic over how it holds its `FileMetadata` (owned or borrowed), with
   read-only and writable views.
@@ -84,6 +84,7 @@ collections only) are specified in [file_sync.md](file_sync.md).
 | 0.5 | 2026-11-25 | `Olographik` | Documentation only; no requirement changed. Overview points to [file_sync.md](file_sync.md), which specifies the new sync methods of this component. |
 | 0.6 | 2026-11-25 | `Olographik` | Proposal, before implementation: `write_multiple` takes the first row index instead of always starting at row zero (a defect found when the SQLite benchmark had to bypass it to append batches). Modified: `F-STRFILE-FR-013` (start index, no gap allowed), `F-STRFILE-DS-009` (order preserved from `start`). Added test `F-STRFILE-T-032`; `F-STRFILE-T-017` redefined. Added phase `F-STRFILE-P-010` (start index); Coverage and Documentation renumbered to `F-STRFILE-P-011` and `F-STRFILE-P-012` and set back to `Not started`. Updated Assumptions, Public API, Errors, Compatibility and acceptance criterion 5. |
 | 0.7 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/struct_file.md` and converted to the feature document format: YAML header, unique IDs (`RSF-SF-FR-…` became `F-STRFILE-FR-…`, likewise `DS`; `RSF-SF-RS-…` became `F-STRFILE-LP-…`; `P-…` and `T-…` became `F-STRFILE-P-…` and `F-STRFILE-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.8 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. Modified: `F-STRFILE-DS-009`, which still described a range starting at row zero and contradicted `F-STRFILE-FR-013`. |
 
 ## Goals and scope
 
@@ -185,7 +186,7 @@ collections only) are specified in [file_sync.md](file_sync.md).
 | `F-STRFILE-DS-006` | Successful append, bulk write, insert, remove, clear, and truncate operations shall update the instance's logical length to match the resulting collection. Failed operations shall not report a successful length change. | 0.1 |
 | `F-STRFILE-DS-007` | Record order shall be the physical row order. The component shall not automatically sort records except when a caller explicitly uses a sorted insertion operation from `SerialDataContainer`. | 0.1 |
 | `F-STRFILE-DS-008` | Search and sorted-insertion behavior shall follow `SerialDataContainer` comparison semantics and shall propagate undefined ordering and read errors. | 0.1 |
-| `F-STRFILE-DS-009` | `write_multiple` shall store its input slice from row `start` in slice order, preserving that order without sorting or validating its ordering. The caller is responsible for providing records in the desired order. It shall replace rows `[0, min(slice.len(), current_len))`, append any remaining records contiguously, and leave existing rows after the slice unchanged. An empty slice shall perform no writes. | 0.6 |
+| `F-STRFILE-DS-009` | `write_multiple` shall store its input slice from row `start` in slice order, preserving that order without sorting or validating its ordering. The caller is responsible for providing records in the desired order. It shall replace the existing rows of `start..start + slice.len()`, append any remaining records contiguously, and leave every other row unchanged. An empty slice shall perform no writes. | 0.8 |
 | `F-STRFILE-DS-010` | Each construction through `new` shall read the length from the metadata again, so a view created after an earlier view was dropped sees every change that view made. Views over the same `FileMetadata` shall share the file format and never keep a separate copy of the rows. | 0.3 |
 
 ### Language and platform requirements
@@ -548,10 +549,8 @@ done for revision 0.3 and were redone after `F-STRFILE-P-010`.
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

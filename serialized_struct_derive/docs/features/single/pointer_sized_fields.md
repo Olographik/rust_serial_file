@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.4
+- **Revision:** 0.5
 - **Short description:** Make the derive macros reject `usize` and `isize`
   struct fields with a clear compile error, because their size depends on the
   target and serialized records must have the same layout on every platform.
@@ -62,6 +62,7 @@ so every way of encoding them fails at compile time.
 | 0.2 | 2026-11-25 | Olographik | Planning reflection: panic in the raw decoder confirmed; clarified that `try_decode` is the path used by `StructFile`. No requirement changed. |
 | 0.3 | 2026-11-25 | Olographik | Design changed from widening `usize`/`isize` fields to rejecting them at compile time. Modified `F-PTRFLD-FR-001` to `F-PTRFLD-FR-004`, `F-PTRFLD-DS-001`, `F-PTRFLD-DS-002`, `F-PTRFLD-LP-001`, `F-PTRFLD-LP-002`. Removed `F-PTRFLD-FR-006` (range-checked `try_decode`) and `F-PTRFLD-DS-003` (raw decode panic), which no longer apply. Tests `F-PTRFLD-T-002` to `F-PTRFLD-T-006` redefined, `F-PTRFLD-T-007` added. Phases `F-PTRFLD-P-002` redefined. Implemented, with results, coverage and reflection. |
 | 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `serialized_struct_derive/doc/requirements/pointer_sized_fields.md` and converted to the feature document format: YAML header, unique IDs (`PSF-SSD-FR-…` became `F-PTRFLD-FR-…`, likewise `DS`; `PSF-SSD-RS-…` became `F-PTRFLD-LP-…`; `P-…` and `T-…` became `F-PTRFLD-P-…` and `F-PTRFLD-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -209,10 +210,8 @@ conversion on decode).
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

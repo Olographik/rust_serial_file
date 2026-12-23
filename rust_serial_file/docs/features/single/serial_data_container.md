@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.2
+- **Revision:** 0.3
 - **Short description:** Define a composed read/write interface for serial
   collections, including sorted insertion and read-modify-write operations.
 
@@ -60,6 +60,7 @@ from the reader and writer retain their existing contracts.
 | Revision | Date | Author | Changes |
 |---|---|---|---|
 | 0.2 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/data_container/serial_data_container.md` and converted to the feature document format: YAML header, unique IDs (`RSF-FR-…` became `F-SDATA-FR-…`, likewise `DS`; `RSF-RS-…` became `F-SDATA-LP-…`; `P-…` and `T-…` became `F-SDATA-P-…` and `F-SDATA-T-…`), Revision column, separate test tables, and closing phases. Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.3 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -309,10 +310,8 @@ is not greater than the record and must propagate undefined comparisons.
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

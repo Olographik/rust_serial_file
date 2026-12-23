@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.3
+- **Revision:** 0.4
 - **Short description:** Define a shared, shared-reference (`&self`) read
   interface for serial collections backed by in-memory containers, files,
   databases, and other storage.
@@ -65,6 +65,7 @@ is already `&self`, such as `FileMetadata::read_row` or rusqlite's
 |---|---|---|---|
 | 0.2 | 2026-11-11 | `Olographik` | Read operations change from `&mut self` to `&self`. Modified: `F-SREAD-FR-007` (state updates go through interior mutability), `F-SREAD-LP-002` (reads take `&self`). Added: `F-SREAD-LP-009` (interior mutability for read state), `F-SREAD-LP-010` (overlapping reads and borrow conflicts), `F-SREAD-LP-011` (thread-safety bounds are backend-specific). Public API, Compatibility, and Performance sections updated to match. Document migrated to the current requirements template: Revisions section, Revision column on requirement tables, phase IDs, split test tables, and the coverage results table. Tests `F-SREAD-T-013` to `F-SREAD-T-015` added. |
 | 0.3 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/data_container/serial_read_container.md` and converted to the feature document format: YAML header, unique IDs (`RSF-FR-…` became `F-SREAD-FR-…`, likewise `DS`; `RSF-RS-…` became `F-SREAD-LP-…`; `P-…` and `T-…` became `F-SREAD-P-…` and `F-SREAD-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. The Public API now describes how to build a `SearchContext` and what it holds after a search. |
 
 ## Goals and scope
 
@@ -225,8 +226,12 @@ is already `&self`, such as `FileMetadata::read_row` or rusqlite's
   preserved. Search errors are not unwrapped, discarded, or converted to
   `None`.
 - **Search context:** `SearchContext` is the project type from
-  `utils::search::search_type`; context-aware methods preserve its update
-  behavior as records are compared.
+  `utils::search::search_type`: `pub struct SearchContext(pub Option<usize>)`,
+  built with `SearchContext::none()` or `SearchContext::of(index)`. It gives
+  the index where a search starts. After a search it holds the index of the
+  match, else the index just before the target's position, else the index just
+  after it; an empty collection leaves it unchanged. It never changes the result of
+  a search.
 - **Composition:** `SerialDataReader<T>` is standalone. `SerialDataContainer<T>`
   in `src/adapter/abstract_data_container.rs` composes it with
   `SerialDataWriter<T>`; reader-only implementations are not forced to expose
@@ -463,10 +468,8 @@ Phases are completed in order:
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

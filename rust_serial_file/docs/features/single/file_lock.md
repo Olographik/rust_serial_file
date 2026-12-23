@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.9
+- **Revision:** 0.10
 - **Short description:** Define a `FileLock` that owns a `FileMetadata` behind
   a reader-writer lock, granting many concurrent read borrows or one exclusive
   write borrow, each held until its guard is released, with guards usable
@@ -106,6 +106,7 @@ Since revision 0.8: a `FileLock` can also own a companion blob file
 | 0.7 | 2026-11-25 | `Olographik` | Documentation only; no requirement changed. Overview points to [file_sync.md](file_sync.md), which specifies the new sync methods of this component. |
 | 0.8 | 2026-11-25 | `Olographik` | Documentation only; no requirement changed. Overview points to [dynamic_storage.md](dynamic_storage.md), which specifies this component's blob-file additions. |
 | 0.9 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/file_lock.md` and converted to the feature document format: YAML header, unique IDs (`FL-FR-…` became `F-FLOCK-FR-…`, likewise `DS`; `FL-RS-…` became `F-FLOCK-LP-…`; `P-…` and `T-…` became `F-FLOCK-P-…` and `F-FLOCK-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. Modified: `F-FLOCK-LP-006` (`FileAtlas` exists and is no longer described as planned). |
+| 0.10 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -520,10 +521,8 @@ if let Some(report) = lock.recover()? {
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

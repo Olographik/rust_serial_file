@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.5
+- **Revision:** 0.6
 - **Short description:** Extract the `serialized_struct` module of
   `rust_serial_file` into its own dependency-light crate that builds for
   `wasm32-unknown-unknown`, so browser code and the host server can share
@@ -64,6 +64,7 @@ user of `rust_serial_file::serialized_struct`.
 | 0.3 | 2026-11-25 | Olographik | Implementation done (`F-SSCRATE-P-001` to `F-SSCRATE-P-005`): checklist, test results, coverage and implementation reflection filled in. Crate name `serialized_struct` confirmed. `F-SSCRATE-P-003` completion criteria no longer include `F-SSCRATE-T-009`, which needs the derive change of [pointer_sized_fields.md](../../../../serialized_struct_derive/docs/features/single/pointer_sized_fields.md). No requirement changed. |
 | 0.4 | 2026-11-25 | Olographik | `usize`/`isize` are no longer encodable: modified `F-SSCRATE-FR-002` (removed from the primitive implementations) and `F-SSCRATE-DS-002` (rejected instead of target-width; see [pointer_sized_fields.md](../../../../serialized_struct_derive/docs/features/single/pointer_sized_fields.md) revision 0.3). `F-SSCRATE-T-009` redefined as compile-fail checks and run. All tests re-run on `6fc4c4d`; `F-SSCRATE-T-007` now passes, since `rust_python_file` tests link (pyo3 `extension-module` made opt-in, see [example.md](../../../../rust_python_file/docs/features/single/example.md)). Notes, warning notes, coverage and reflection updated. |
 | 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `serialized_struct/doc/requirements/serialized_struct_crate.md` and converted to the feature document format: YAML header, unique IDs (`SSC-SST-FR-…` became `F-SSCRATE-FR-…`, likewise `DS`; `SSC-SST-RS-…` became `F-SSCRATE-LP-…`; `P-…` and `T-…` became `F-SSCRATE-P-…` and `F-SSCRATE-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.6 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -261,10 +262,8 @@ pub struct Sample { pub time: u64, pub value: f64 }
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

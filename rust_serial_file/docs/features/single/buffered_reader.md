@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.3
+- **Revision:** 0.4
 - **Short description:** Define a buffered, read-only row reader that wraps
   `FileMetadata` and provides indexed and iterator access to raw byte rows.
 
@@ -58,6 +58,7 @@ coordinate writes or structural changes through other handles or processes.
 |---|---|---|---|
 | 0.2 | 2026-11-08 | `Olographik` | Row reads through a shared `FileMetadata` borrow. Modified: `F-BUFRD-LP-002`. Added: `F-BUFRD-LP-011`. |
 | 0.3 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/buffered_reader.md` and converted to the feature document format: YAML header, unique IDs (`RSF-BR-FR-…` became `F-BUFRD-FR-…`, likewise `DS`; `RSF-BR-RS-…` became `F-BUFRD-LP-…`; `P-…` and `T-…` became `F-BUFRD-P-…` and `F-BUFRD-T-…`), Revision column, separate test tables, and closing phases. Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. The lifetimes in the Public API and the missing `is_empty` were corrected. |
+| 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -401,10 +402,8 @@ impl Iterator for BufferedRows<'_, '_> {
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

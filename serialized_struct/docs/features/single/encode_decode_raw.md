@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.4
+- **Revision:** 0.5
 - **Short description:** Expose raw little-endian `EncodeRaw` and `DecodeRaw`
   traits and provide opt-in checked encode/decode methods for fixed-layout
   serialized values.
@@ -61,6 +61,7 @@ constant used by other serialization components.
 | 0.2 | 2026-11-25 | Olographik | Moved to the `serialized_struct` crate (see [serialized_struct_crate.md](serialized_struct_crate.md)); test paths updated. No requirement changed. |
 | 0.3 | 2026-11-25 | Olographik | Modified `F-RAWENC-FR-006` (`usize`/`isize` removed from the primitive implementations) and `F-RAWENC-DS-004` (they shall not implement the traits). Compatibility and Out of scope updated. Tests `F-RAWENC-T-002` and `F-RAWENC-T-004` no longer cover `usize`/`isize`. |
 | 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `serialized_struct/doc/requirements/encode_decode_raw.md` and converted to the feature document format: YAML header, unique IDs (`RSF-FR-…` became `F-RAWENC-FR-…`, likewise `DS`; `RSF-RS-…` became `F-RAWENC-LP-…`; `P-…` and `T-…` became `F-RAWENC-P-…` and `F-RAWENC-T-…`), Revision column, separate test tables, and closing phases. Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. A statement in Compatibility that contradicted `F-RAWENC-DS-004` was removed. |
 
 ## Goals and scope
 
@@ -232,7 +233,6 @@ let decoded = MyRecord::try_decode(&input)?;
   unchanged.
 - Public exposure through the crate root shall not require downstream callers
   to depend on a private implementation module.
-- Pointer-sized integer encoding remains architecture-width-dependent.
 - `usize` and `isize` are not encodable (`F-RAWENC-DS-004`); records that need
   them implement the traits by hand and choose the stored width.
 
@@ -294,10 +294,8 @@ let decoded = MyRecord::try_decode(&input)?;
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

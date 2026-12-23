@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.11
+- **Revision:** 0.12
 - **Short description:** Define a non-generic owned-file wrapper for metadata
   and unbuffered fixed-size row operations.
 
@@ -73,6 +73,7 @@ marked `0.6` was last changed in revision 0.6 or earlier.
 | 0.9 | 2026-11-25 | `Olographik` | No requirement changed. The Overview links to [file_sync.md](file_sync.md) for the sync methods. |
 | 0.10 | 2026-11-25 | `Olographik` | No requirement changed. The Overview links to [dynamic_storage.md](dynamic_storage.md) for `FileMetadata::path`. |
 | 0.11 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/file_metdata.md` and converted to the feature document format: YAML header, unique IDs (`RSF-FILE-FR-…` became `F-FMETA-FR-…`, likewise `DS`; `RSF-FILE-RS-…` became `F-FMETA-LP-…`; `P-…` and `T-…` became `F-FMETA-P-…` and `F-FMETA-T-…`), Revision column, separate test tables, and closing phases. Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. The file name was corrected from `file_metdata.md`. `F-FMETA-T-008` is now marked ⚠️ Mitigate instead of not run. |
+| 0.12 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. The Public API now agrees with `F-FMETA-DS-002`, `F-FMETA-FR-008`, and `F-FMETA-LP-018` on `element_count` and on the receivers of the read methods. |
 
 ## Goals and scope
 
@@ -228,9 +229,9 @@ marked `0.6` was last changed in revision 0.6 or earlier.
 
 ## Public API
 
-The public type should be named `FileMetadata` and should keep its
-configuration fields private so the nonzero element-size invariant cannot be
-bypassed. A representative API is:
+The public type is `FileMetadata`, in `rust_serial_file::file::file_metadata`.
+Its fields are private, so the nonzero element-size invariant cannot be
+bypassed. Its API is:
 
 ```rust
 use std::fs::File;
@@ -325,8 +326,11 @@ impl Iterator for FileRows<'_> {
   truncating them, or create a missing file. `FileMetadata` shall own the
   resulting `File`.
 - `file_len` shall return the current physical file length.
-- `element_count` shall compute the count from the current file length,
-  configured offset, and element size.
+- `element_count` shall return the logical row count of the instance. Rows
+  reserved by the instance are not counted (`F-FMETA-DS-002`). If the file
+  length was changed through another handle, the count is computed from the
+  current file length, configured offset, and element size
+  (`F-FMETA-FR-008`).
 - `data_offset` and `element_size` shall return the current configuration
   values without mutating state. After a successful metadata update,
   `data_offset()` shall report the new metadata length.
@@ -341,8 +345,8 @@ impl Iterator for FileRows<'_> {
   `truncate_rows_front` shall retain the last requested number of rows and
   compact them to the start of the row region. A zero count removes all rows
   while preserving metadata.
-- `get_raw_metadata`, `read_row`, and `write_row` take `&mut self` when
-  required to seek the owned file handle. `get_raw_metadata` requires a buffer
+- `get_raw_metadata` and `read_row` take `&self`; `write_row` takes
+  `&mut self`. `get_raw_metadata` requires a buffer
   whose length equals `data_offset`; `read_row` requires a buffer whose length
   equals `element_size` and fills it with the requested row. `write_row`
   overwrites an existing row and requires exactly one row's worth of bytes.
@@ -672,10 +676,8 @@ impl Iterator for FileRows<'_> {
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

@@ -27,12 +27,13 @@ Plans, designs, and requirements follow the document conventions of the
 - **Approval:** do not start implementing until the feature document, its
   road-map if any, and its black-box tests are written and approved.
 - **Author:** use `Olographik` as the author of the documents.
-- **Former format:** the documents in `docs/features/single/` that were
-  completed before December 2026 were converted from `doc/requirements/`, which
-  no longer exists. They have no black-box test. Write one, and have it
-  approved, before changing the behavior of one of these features.
-- **Do not use** the `requirements-plan` skill in `.claude/skills/` or the
-  template in `skills/template/`. The skills above replace them.
+- **Black-box tests:** the tests of these standalone features are in
+  `{module}/docs/tests/feature_only/{feature_name}/`, for example
+  [typed_records.md](rust_serial_file/docs/tests/feature_only/struct_file/typed_records.md).
+  Update them, and have them approved, before changing the behavior of a
+  feature.
+- **Former format:** documents completed before December 2026 were converted
+  from `doc/requirements/`, which no longer exists.
 
 ## Code
 

@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.3
+- **Revision:** 0.4
 - **Short description:** Let callers of the `utils` performance `Tester` inject
   their own random generator, and make `rand` an optional dependency so `utils`
   (and crates depending on it) can build for WebAssembly.
@@ -61,6 +61,7 @@ cargo features that make `rand` and the `performance` module optional.
 |---|---|---|---|
 | 0.2 | 2026-11-25 | Olographik | Implemented (`F-RNGINJ-P-001` to `F-RNGINJ-P-005`). Modified `F-RNGINJ-FR-004` (no `IndexRng::from_fn`: `FnIndexRng::new` only) and `F-RNGINJ-FR-008` (`search::compare_binary_search` needs both `performance` and `rand`, because it calls `Tester::execute`). Assumptions updated. Decisions confirmed (approval of the document). Checklist, test results, notes, coverage and reflection filled in. |
 | 0.3 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `utils/doc/requirements/performance/random_injection.md` and converted to the feature document format: YAML header, unique IDs (`RNG-UTL-FR-…` became `F-RNGINJ-FR-…`, likewise `DS`; `RNG-UTL-RS-…` became `F-RNGINJ-LP-…`; `P-…` and `T-…` became `F-RNGINJ-P-…` and `F-RNGINJ-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.4 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. The Public API now describes how to build a `Tester` and in which order it runs its actions. |
 
 ## Goals and scope
 
@@ -150,8 +151,24 @@ pub mod random {
     impl<R: rand::Rng + ?Sized> IndexRng for R { /* random_range(0..upper) */ }
 }
 
+// Module utils::performance
+#[cfg(feature = "performance")]
+pub trait Action { fn execute(&mut self); /* init and clean have defaults */ }
+impl<F: FnMut()> Action for F;
+
+#[cfg(feature = "performance")]
+impl ActionAgent {
+    pub fn new(agent_name: impl Into<String>, action: Box<dyn Action>) -> Self;
+    pub fn count(&self) -> usize;           // number of executions so far
+}
+
+#[cfg(feature = "performance")]
+pub struct Tester { pub loop_count: usize, pub actions: Vec<ActionAgent> }
+
 #[cfg(feature = "performance")]
 impl Tester {
+    pub fn new(loop_count: usize) -> Self;
+    pub fn add(&mut self, action: ActionAgent) -> &mut Self;
     pub fn execute_one_loop<R: IndexRng + ?Sized>(actions: &mut Vec<&mut ActionAgent>, rng: &mut R);
     pub fn execute_with_rand<R: IndexRng + ?Sized>(&mut self, rng: &mut R);
     pub fn execute_seeded(&mut self, seed: u64);
@@ -159,6 +176,11 @@ impl Tester {
     pub fn execute(&mut self);
 }
 ```
+
+`execute_one_loop` runs every given action once, in the order of the drawn
+indices among the actions not run yet, and empties the list.
+`execute_with_rand`, `execute_seeded`, and `execute` repeat such loops until
+every action has run `loop_count` times.
 
 Note: a blanket `impl<R: rand::Rng> IndexRng for R` and a blanket impl for
 closures would overlap for the compiler, which is why closures go through the
@@ -250,10 +272,8 @@ closures would overlap for the compiler, which is why closures go through the
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|

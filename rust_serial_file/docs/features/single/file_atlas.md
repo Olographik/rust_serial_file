@@ -10,7 +10,7 @@ verified_commit: 432d32f
 
 - **Date:** 2026-12-23
 - **Author:** `Olographik`
-- **Revision:** 0.5
+- **Revision:** 0.6
 - **Short description:** Define a thread-safe `FileAtlas<K>` that opens row
   files under generic keys, holds each one's operating-system lock, and hands
   out shared `FileLock` handles, closure-scoped `FileMetadata` access, and
@@ -93,6 +93,7 @@ specified in [dynamic_storage.md](dynamic_storage.md).
 | 0.3 | 2026-11-25 | `Olographik` | Documentation only; no requirement changed. Overview points to [file_sync.md](file_sync.md), which specifies the new sync methods of this component. |
 | 0.4 | 2026-11-25 | `Olographik` | Documentation only; no requirement changed. Overview points to [dynamic_storage.md](dynamic_storage.md), which specifies this component's blob-file additions. |
 | 0.5 | 2026-12-23 | `Olographik` | No behavior changed. Moved from `rust_serial_file/doc/requirements/file/file_atlas.md` and converted to the feature document format: YAML header, unique IDs (`FA-FR-…` became `F-ATLAS-FR-…`, likewise `DS`; `FA-RS-…` became `F-ATLAS-LP-…`; `P-…` and `T-…` became `F-ATLAS-P-…` and `F-ATLAS-T-…`). Statements about the workspace that were no longer true were corrected. All tests and the coverage were run again. |
+| 0.6 | 2026-12-23 | `Olographik` | No behavior changed. Black-box tests were written in their own documents. |
 
 ## Goals and scope
 
@@ -489,10 +490,8 @@ drop(lock);                            // OS lock released here
 
 ### Tests
 
-No black-box test has been written for this feature: it was completed before
-black-box tests became part of the project workflow, and it is verified by the
-tests below. One is required before the behavior of this feature changes
-again.
+Unit and integration tests. The black-box tests of this feature have their own
+documents.
 
 | Test ID | Requirement IDs | Description | Success requirements |
 |---|---|---|---|
