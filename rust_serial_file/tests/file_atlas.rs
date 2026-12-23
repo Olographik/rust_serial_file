@@ -96,7 +96,7 @@ impl SerializedStruct for ZeroSize {
     const SIZE: usize = 0;
 }
 
-// T-001
+// F-ATLAS-T-001
 #[test]
 fn new_and_default_atlas_are_empty() {
     for atlas in [FileAtlas::<String>::new(), FileAtlas::default()] {
@@ -108,7 +108,7 @@ fn new_and_default_atlas_are_empty() {
     }
 }
 
-// T-002
+// F-ATLAS-T-002
 #[test]
 fn open_or_create_stores_and_shares_handles() {
     let directory = tempdir().unwrap();
@@ -144,7 +144,7 @@ fn open_or_create_stores_and_shares_handles() {
     );
 }
 
-// T-003
+// F-ATLAS-T-003
 #[test]
 fn opening_an_existing_key_is_rejected() {
     let directory = tempdir().unwrap();
@@ -161,7 +161,7 @@ fn opening_an_existing_key_is_rejected() {
     assert!(Arc::ptr_eq(&original, &atlas.get("key").unwrap()));
 }
 
-// T-004
+// F-ATLAS-T-004
 #[test]
 fn opening_a_locked_path_is_rejected() {
     let directory = tempdir().unwrap();
@@ -178,7 +178,7 @@ fn opening_a_locked_path_is_rejected() {
     assert_eq!(atlas.len(), 1);
 }
 
-// T-005
+// F-ATLAS-T-005
 #[test]
 fn os_lock_is_held_until_removed_lock_is_dropped() {
     let directory = tempdir().unwrap();
@@ -195,7 +195,7 @@ fn os_lock_is_held_until_removed_lock_is_dropped() {
     assert!(can_lock(&path));
 }
 
-// T-006
+// F-ATLAS-T-006
 #[test]
 fn open_struct_uses_the_record_size() {
     let directory = tempdir().unwrap();
@@ -222,7 +222,7 @@ fn open_struct_uses_the_record_size() {
     assert!(!zero.exists());
 }
 
-// T-007
+// F-ATLAS-T-007
 #[test]
 fn remove_returns_the_owned_file_lock() {
     let directory = tempdir().unwrap();
@@ -239,7 +239,7 @@ fn remove_returns_the_owned_file_lock() {
         .unwrap();
 }
 
-// T-008
+// F-ATLAS-T-008
 #[test]
 fn remove_fails_while_a_handle_is_held() {
     let directory = tempdir().unwrap();
@@ -253,7 +253,7 @@ fn remove_fails_while_a_handle_is_held() {
     assert!(atlas.remove("key").is_ok());
 }
 
-// T-009
+// F-ATLAS-T-009
 #[test]
 fn lookups_accept_borrowed_keys() {
     let directory = tempdir().unwrap();
@@ -269,7 +269,7 @@ fn lookups_accept_borrowed_keys() {
     assert!(atlas.remove(key).is_ok());
 }
 
-// T-010
+// F-ATLAS-T-010
 #[test]
 fn atlas_errors_display_and_downcast() {
     let cases = [
@@ -303,7 +303,7 @@ fn atlas_errors_display_and_downcast() {
     }
 }
 
-// T-011
+// F-ATLAS-T-011
 #[test]
 fn remove_reports_missing_keys_and_returns_poisoned_locks() {
     let directory = tempdir().unwrap();
@@ -329,7 +329,7 @@ fn remove_reports_missing_keys_and_returns_poisoned_locks() {
     assert_eq!(report.after.unwrap().element_count, 2);
 }
 
-// T-012
+// F-ATLAS-T-012
 #[test]
 fn metadata_closures_read_write_and_propagate_errors() {
     let directory = tempdir().unwrap();
@@ -362,7 +362,7 @@ fn metadata_closures_read_write_and_propagate_errors() {
     );
 }
 
-// T-013
+// F-ATLAS-T-013
 #[test]
 fn struct_closures_read_write_and_check_row_width() {
     let directory = tempdir().unwrap();
@@ -407,7 +407,7 @@ fn struct_closures_read_write_and_check_row_width() {
     );
 }
 
-// T-014
+// F-ATLAS-T-014
 #[test]
 fn closures_can_use_the_atlas_without_deadlock() {
     let directory = tempdir().unwrap();
@@ -433,7 +433,7 @@ fn closures_can_use_the_atlas_without_deadlock() {
     );
 }
 
-// T-015
+// F-ATLAS-T-015
 #[test]
 fn running_closure_blocks_remove() {
     let directory = tempdir().unwrap();
@@ -463,7 +463,7 @@ fn running_closure_blocks_remove() {
     assert!(atlas.remove("key").is_ok());
 }
 
-// T-016
+// F-ATLAS-T-016
 #[test]
 fn entries_are_locked_independently_across_threads() {
     const READERS: usize = 4;
@@ -523,7 +523,7 @@ fn entries_are_locked_independently_across_threads() {
     assert!(atlas.remove(&3).is_ok());
 }
 
-// T-017
+// F-ATLAS-T-017
 #[test]
 fn racing_opens_of_one_key_have_one_winner() {
     const THREADS: usize = 6;
@@ -580,7 +580,7 @@ impl Hash for PanicKey {
     }
 }
 
-// T-018
+// F-ATLAS-T-018
 #[test]
 fn atlas_survives_a_panicking_key_hash() {
     let directory = tempdir().unwrap();
@@ -602,7 +602,7 @@ fn atlas_survives_a_panicking_key_hash() {
     assert_eq!(atlas.len(), 1);
 }
 
-// T-019
+// F-ATLAS-T-019
 #[test]
 fn atlas_is_send_sync_and_adds_no_files() {
     fn assert_send_sync<T: Send + Sync>() {}
@@ -629,7 +629,7 @@ fn atlas_with_keys(directory: &TempDir, keys: &[&str]) -> FileAtlas<String> {
     atlas
 }
 
-// T-020
+// F-ATLAS-T-020
 #[test]
 fn iter_returns_a_snapshot_of_entries() {
     let directory = tempdir().unwrap();
@@ -658,7 +658,7 @@ fn iter_returns_a_snapshot_of_entries() {
     }
 }
 
-// T-021
+// F-ATLAS-T-021
 #[test]
 fn borrowed_iteration_allows_atlas_calls_and_blocks_remove() {
     let directory = tempdir().unwrap();
@@ -686,7 +686,7 @@ fn borrowed_iteration_allows_atlas_calls_and_blocks_remove() {
     assert!(atlas.remove("b").is_ok());
 }
 
-// T-022
+// F-ATLAS-T-022
 #[test]
 fn owned_iteration_releases_files_as_handles_drop() {
     let directory = tempdir().unwrap();
@@ -710,7 +710,7 @@ fn owned_iteration_releases_files_as_handles_drop() {
     assert!(can_lock(&path_in(&directory, "kept")));
 }
 
-// T-023
+// F-ATLAS-T-023
 #[test]
 fn atlas_iterators_have_the_expected_traits() {
     fn assert_traits<I>()

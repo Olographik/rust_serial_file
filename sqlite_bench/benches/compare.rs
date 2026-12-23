@@ -1,4 +1,4 @@
-//! StructFile vs SQLite benchmarks. See `doc/requirements/sqlite_comparison.md`.
+//! StructFile vs SQLite benchmarks. See `docs/features/single/sqlite_comparison.md`.
 //!
 //! Environment variables:
 //! - `SQLITE_BENCH_LARGE=1`: also run 10 000 000 records.
