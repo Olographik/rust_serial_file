@@ -1,9 +1,9 @@
 ---
 type: feature
 short_name: PTRFLD
-status: in_progress
+status: done
 road_maps: []
-verified_commit: 432d32f
+verified_commit: 2fc83bf
 ---
 
 # Pointer-Sized Fields
@@ -208,9 +208,9 @@ conversion on decode).
 
 - [x] `F-PTRFLD-P-001` — Pointer-sized type detection — Done
 - [x] `F-PTRFLD-P-002` — Compile errors for pointer-sized fields — Done
-- [ ] `F-PTRFLD-P-003` — Compile errors for enums and unions — Not started
-- [ ] `F-PTRFLD-P-004` — Coverage of touched files — To redo after `F-PTRFLD-P-003`
-- [ ] `F-PTRFLD-P-005` — Documentation update — To redo after `F-PTRFLD-P-003`
+- [x] `F-PTRFLD-P-003` — Compile errors for enums and unions — Done
+- [x] `F-PTRFLD-P-004` — Coverage of touched files — Done
+- [x] `F-PTRFLD-P-005` — Documentation update — Done
 
 **Planning reflection (complete before implementation):**
 
@@ -237,6 +237,9 @@ conversion on decode).
 - Phase `F-PTRFLD-P-003` was added in revision 0.6, after the first run of the
   black-box tests showed that the error for an enum was a panic naming the
   wrong derive. The two closing phases were renumbered.
+- One function, `supported_struct`, now makes both checks (kind of type, then
+  pointer-sized fields) before any code is generated. The generators receive a
+  struct, so they no longer have a case for enums and unions.
 
 ## Testing and acceptance criteria
 
@@ -275,25 +278,23 @@ documents.
 
 | Test ID | Date of run | Git hash | Status |
 |---|---|---|---|
-| `F-PTRFLD-T-001` | 2026-12-23 | `fa301de` | ✅ Success |
-| `F-PTRFLD-T-002` | 2026-12-23 | `fa301de` | ✅ Success |
-| `F-PTRFLD-T-003` | 2026-12-23 | `fa301de` | ✅ Success |
-| `F-PTRFLD-T-004` | 2026-12-23 | `fa301de` | ✅ Success |
-| `F-PTRFLD-T-005` | 2026-12-23 | `fa301de` | ✅ Success |
-| `F-PTRFLD-T-006` | — | — | ⏳ Not run |
-| `F-PTRFLD-T-007` | 2026-12-23 | `fa301de` | ✅ Success |
-| `F-PTRFLD-T-008` | — | — | ⏳ Not run |
-| `F-PTRFLD-T-009` | — | — | ⏳ Not run |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
+P26-12-23 | `2fc83bf` | ✅ Success |
 
 #### Notes
 
-- Latest run (2026-12-23, `fa301de`): `cargo llvm-cov --all-targets` in
-  `serialized_struct_derive/`, and the tests of `serialized_struct`. All 7
-  tests of the crate passed.
-- Commands: `cargo test` in `serialized_struct_derive/` (7 unit tests);
-  `cargo test --all-features` in `serialized_struct/` (16 tests, including
-  the `trybuild` run and 3 `compile_fail` doc tests); `cargo test` in
-  `rust_serial_file/` (202) and `rust_python_file/` (7); `cargo clippy
+- Latest run (2026-12-23, `2fc83bf`): all the commands below. All tests passed.
+- Commands: `cargo test` in `serialized_struct_derive/` (5 unit tests);
+  `cargo test --all-features` in `serialized_struct/` (17 tests, including
+  two `trybuild` runs and 3 `compile_fail` doc tests); `cargo test` in
+  `rust_serial_file/` (242), `rust_python_file/` (7) and `sqlite_bench/` (11); `cargo clippy
   --all-targets` clean in the touched crates (the one `rust_python_file`
   warning, `needless_range_loop` in `src/file/mod.rs`, predates this work).
 - The expected compiler output is stored in
@@ -322,11 +323,11 @@ documents.
   (`cargo-llvm-cov` 0.9.2) in `serialized_struct_derive/`. Branch coverage is
   `N/A` because it needs a nightly compiler.
 - **Date of run:** 2026-12-23
-- **Git hash:** `fa301de`
+- **Git hash:** `2fc83bf`
 
 | File name | Function coverage | Line coverage | Region coverage | Branch coverage |
 |---|---|---|---|---|
-| `serialized_struct_derive/src/lib.rs` | 90.62% (29/32) | 96.28% (233/242) | 96.69% (438/453) | N/A |
+| `serialized_struct_derive/src/lib.rs` | 89.29% (25/28) | 96.51% (249/258) | 96.79% (453/468) | N/A |
 
 ### Coverage notes
 
