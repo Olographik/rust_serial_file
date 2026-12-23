@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: CACHERD
-status: draft
+status: approved
 features:
   - ../../../features/single/buffered_reader.md
 verified_commit: none

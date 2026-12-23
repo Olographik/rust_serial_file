@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: CACHEWR
-status: draft
+status: approved
 features:
   - ../../../features/single/buffered_writer.md
 verified_commit: none

@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: LAYOUT
-status: draft
+status: approved
 features:
   - ../../../features/single/file_metadata.md
 verified_commit: none

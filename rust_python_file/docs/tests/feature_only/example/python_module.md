@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: PYMODULE
-status: draft
+status: approved
 features:
   - ../../../features/single/example.md
 verified_commit: none

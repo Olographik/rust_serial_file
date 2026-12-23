@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: OWNFILES
-status: draft
+status: approved
 features:
   - ../../../features/single/file_atlas.md
 verified_commit: none

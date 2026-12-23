@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: POISON
-status: draft
+status: approved
 features:
   - ../../../features/single/file_lock.md
 verified_commit: none

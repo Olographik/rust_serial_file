@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: SYNCOPEN
-status: draft
+status: approved
 features:
   - ../../../features/single/file_sync.md
 verified_commit: none

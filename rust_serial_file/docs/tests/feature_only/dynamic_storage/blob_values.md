@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: BLOBVAL
-status: draft
+status: approved
 features:
   - ../../../features/single/dynamic_storage.md
 verified_commit: none

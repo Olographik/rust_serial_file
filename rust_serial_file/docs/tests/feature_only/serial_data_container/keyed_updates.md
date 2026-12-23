@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: KEYUPD
-status: draft
+status: approved
 features:
   - ../../../features/single/serial_data_container.md
 verified_commit: none

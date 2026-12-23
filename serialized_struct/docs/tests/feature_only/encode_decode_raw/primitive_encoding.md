@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: RAWPRIM
-status: draft
+status: approved
 features:
   - ../../../features/single/encode_decode_raw.md
 verified_commit: none

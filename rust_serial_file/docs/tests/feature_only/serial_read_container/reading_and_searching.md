@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: READSRCH
-status: draft
+status: approved
 features:
   - ../../../features/single/serial_read_container.md
 verified_commit: none

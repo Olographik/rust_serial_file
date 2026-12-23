@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: SHAREREC
-status: draft
+status: approved
 features:
   - ../../../features/single/serialized_struct_crate.md
 verified_commit: none

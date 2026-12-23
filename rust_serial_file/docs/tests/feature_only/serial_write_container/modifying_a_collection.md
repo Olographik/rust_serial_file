@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: MODCOLL
-status: draft
+status: approved
 features:
   - ../../../features/single/serial_write_container.md
 verified_commit: none

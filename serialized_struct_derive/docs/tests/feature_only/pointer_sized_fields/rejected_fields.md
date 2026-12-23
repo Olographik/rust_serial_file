@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: REJFIELD
-status: draft
+status: approved
 features:
   - ../../../features/single/pointer_sized_fields.md
 verified_commit: none

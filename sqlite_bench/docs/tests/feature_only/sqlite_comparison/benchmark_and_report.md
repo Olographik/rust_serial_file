@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: BENCHREP
-status: draft
+status: approved
 features:
   - ../../../features/single/sqlite_comparison.md
 verified_commit: none

@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: INJGEN
-status: draft
+status: approved
 features:
   - ../../../features/single/random_injection.md
 verified_commit: none

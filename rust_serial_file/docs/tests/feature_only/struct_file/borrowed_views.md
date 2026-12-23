@@ -1,7 +1,7 @@
 ---
 type: test
 short_name: VIEWS
-status: draft
+status: approved
 features:
   - ../../../features/single/struct_file.md
 verified_commit: none
